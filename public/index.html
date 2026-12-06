@@ -78,6 +78,13 @@ h1{font:700 clamp(28px,4.4vw,46px)/1.05 Unbounded,"Arial Black",sans-serif;lette
 .q{font-weight:800;font-size:clamp(21px,2.6vw,28px);line-height:1.28;margin:0;text-wrap:balance}
 .pre{font-weight:700;font-size:16px;color:var(--muted);margin:0}
 .pre.tech{font-size:12px;font-weight:600;opacity:.75;margin-top:8px}
+.x18{min-height:44px;margin:16px 0 0 8px;padding:0 16px;border-radius:999px;border:2px solid color-mix(in srgb,var(--bink) 50%,transparent);background:transparent;color:var(--bink);font:700 14px Unbounded,sans-serif;cursor:pointer;vertical-align:top}
+.x18:hover{border-color:var(--bink)}
+.x18[aria-pressed=true]{background:#1d0710;border-color:#1d0710;color:#ff8fa3}
+.x18:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+.b18{flex:none;font:700 11px/1 Unbounded,sans-serif;padding:4px 7px;border-radius:99px;background:#1d0710;color:#ff8fa3}
+.b18big{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#1d0710;color:#ff8fa3;font:700 26px Unbounded,sans-serif}
+@media(max-width:600px){.x18{margin-top:12px}}
 .send.big{width:100%;min-height:56px;font-size:17px}
 .joinf{display:flex;flex-wrap:wrap;gap:8px}
 .joinf input{flex:1 1 150px;min-height:56px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--cink);font:700 22px/1 Unbounded,sans-serif;letter-spacing:.08em;text-align:center}
@@ -204,7 +211,7 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
     <div>
       <h1>Игры для пар</h1>
       <p class="sub" id="sub">Выберите, как играете сегодня: вместе с одним телефоном или на расстоянии, каждый со своего.</p>
-      <div class="playsw" id="playsw" role="group" aria-label="Как играете" hidden><button type="button" data-setplay="together">Вместе</button><button type="button" data-setplay="apart">На расстоянии</button></div>
+      <div class="playsw" id="playsw" role="group" aria-label="Как играете" hidden><button type="button" data-setplay="together">Вместе</button><button type="button" data-setplay="apart">На расстоянии</button></div><button type="button" class="x18" id="x18" data-only="together" aria-pressed="false" title="Пикантные карточки для взрослых">18+</button>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Выбор игры" hidden></nav>
   </header>
@@ -318,12 +325,33 @@ far:[['Что ты подумал(а) обо мне при первой встр
 both:['Мой любимый фильм?','Что я первым делом закажу в кафе?','Чего я боюсь больше всего?','Моя любимая еда в детстве?','Во сколько я обычно засыпаю?','Каким было моё первое впечатление о тебе?','Куда я больше всего хочу поехать?','Мой любимый цвет?','Какую суперсилу я бы выбрал(а)?','Что меня моментально выводит из себя?','Как выглядит мой идеальный выходной?','Какое блюдо я терпеть не могу?','Кем я хотел(а) стать в детстве?','Сколько вкладок сейчас открыто у меня в браузере? Плюс-минус пять.','Какое приложение я открываю чаще всего?','Какая песня у меня сейчас на повторе?','Чай или кофе — и как именно я его пью?','Что я сделаю первым, если выиграю миллион?','Какое время года я люблю больше всего?','Мой самый частый смайлик в переписке?'],
 near:['Какое место на диване я всегда занимаю?','Что я сейчас хочу съесть?','Сколько минут я обычно собираюсь перед выходом из дома?','В какой позе я обычно засыпаю?','Что я сделаю первым делом, когда мы закончим играть?'],
 far:['Во что я сейчас одет(а)?','Какая погода сейчас у меня за окном?','Что я ел(а) сегодня на ужин?','Что сейчас лежит рядом со мной?','Сколько процентов заряда сейчас у моего телефона? Плюс-минус десять.']}];
-M.forEach(m=>{m.dn=m.both.concat(m.near);m.df=m.both.concat(m.far)});
+const X18={
+close:[
+['Когда ты впервые почувствовал(а) ко мне влечение?','Что для тебя самое сексуальное во мне — кроме внешности?','Какой момент нашей близости ты помнишь до мелочей?','Что делает близость со мной по-настоящему близкой, а не просто приятной?','Как ты понимаешь, что я тебя хочу?'],
+['Что тебе нравится, но ты редко об этом просишь?','Чего тебе не хватает в нашей близости?','Что у меня в постели получается лучше всего?','Есть ли что-то, что тебе не очень нравится, но ты молчал(а)? Можно честно.','Какое время для близости твоё любимое и почему?'],
+['Какую фантазию ты хотел(а) бы когда-нибудь воплотить со мной?','Есть ли граница, которую ты хотел(а) бы осторожно попробовать сдвинуть?','Какой из наших экспериментов понравился тебе больше всего и чем?','Как тебе проще говорить о желаниях: словами, намёками или показывать?','Что попробуем в нашем следующем эксперименте?']],
+choose:[
+[['Медленный поцелуй','Страстный поцелуй'],['При свете','В темноте'],['Утром','Ночью'],['Душ вдвоём','Ванна с пеной вдвоём'],['Шёпот на ухо','Взгляд без слов']],
+[['Раздевать','Чтобы раздевали тебя'],['Вести','Подчиняться'],['Массаж с маслом','Поцелуи по всему телу'],['Красивое бельё','Ничего лишнего'],['Нежно','Страстно']],
+[['Повязка на глаза','Связанные руки'],['Ролевая игра','Новое место'],['Кубик льда','Тёплое масло'],['Игрушка','Только руки и губы'],['Быстро и спонтанно','Долго и медленно']]],
+never:[
+['целовался(ась) на людях так, что на нас оглядывались','отправлял(а) откровенное фото','думал(а) о тебе в неподходящий момент так, что покраснел(а)','спал(а) совсем без одежды','делал(а) вид, что не хочу, хотя очень хотел(а)'],
+['занимался(ась) любовью не в спальне','надевал(а) бельё специально для тебя','смотрел(а) что-то откровенное вместе с партнёром','писал(а) откровенные сообщения на работе или учёбе','видел(а) про тебя сон, после которого не мог(ла) уснуть'],
+['пробовал(а) повязку на глаза или связанные руки','пользовался(ась) игрушками для взрослых','играл(а) в ролевые игры','занимался(ась) этим там, где нас могли застать','хотел(а) предложить эксперимент, но так и не решился(ась)']],
+tod:[
+[['Что ты подумал(а) о нашем первом поцелуе?','Поцелуй меня так, как в самый первый раз.'],['Какая часть моего тела нравится тебе больше всего?','Поцелуй ту часть моего тела, которая тебе нравится больше всего — кроме губ.'],['Когда ты в последний раз думал(а) обо мне так, что стало жарко?','Прошепчи мне на ухо, что ты хочешь сделать со мной сегодня.'],['Какой мой взгляд или жест тебя заводит?','Сделай мне массаж шеи и плеч: две минуты, медленно.'],['Что из моей одежды тебе нравится на мне больше всего?','Станцуй для меня медленный танец, 30 секунд.'],['Где тебе больше всего нравится, когда я тебя целую?','Целуй мою шею 30 секунд и не торопись.'],['Какой комплимент о твоей внешности тебе приятнее всего слышать от меня?','Глядя мне в глаза, назови три вещи, которые тебя во мне заводят.'],['Что ты чувствуешь, когда я обнимаю тебя сзади?','Обними меня сзади и не отпускай целую минуту.'],['Был ли момент, когда тебе хотелось меня поцеловать, но было нельзя?','Поцелуй мою ладонь и запястье так, чтобы побежали мурашки.'],['Какой мой запах сводит тебя с ума?','Нарисуй пальцем слово у меня на спине. Угадаю — целую тебя.']],
+[['Что я делаю такого, что заводит тебя сильнее всего?','Сними с себя одну вещь — какую, выбираю я.'],['Какое наше интимное воспоминание ты прокручиваешь в голове чаще всего?','Сними с меня одну вещь, не пользуясь руками.'],['Где дома ты хотел(а) бы попробовать то, чего мы ещё не пробовали?','Сделай мне массаж с маслом или кремом: три минуты, место выбираешь ты.'],['Что тебе нравится больше: когда веду я или когда ведёшь ты?','Сядь ко мне на колени лицом ко мне и целуй меня минуту.'],['Какое бельё ты хотел(а) бы на мне увидеть?','Покажи на мне без слов, как ты хочешь, чтобы я тебя целовал(а). Потом я повторяю на тебе.'],['Где ты больше всего хочешь моих прикосновений?','Прикоснись ко мне там, где хочешь, чтобы я прикоснулся(ась) к тебе. Потом моя очередь.'],['Какой звук от меня тебе нравится слышать больше всего?','Прошепчи мне на ухо самую смелую мысль обо мне прямо сейчас.'],['Что смущало тебя в нашей близости вначале, а теперь нравится?','Завяжи мне глаза и поцелуй в три разных места. Я угадываю, куда.'],['Есть ли фильм или сцена, которая тебя заводит?','Станцуй для меня стриптиз под песню, которую выберу я. Минимум 30 секунд.'],['Что ты хотел(а) бы, чтобы я надел(а) сегодня вечером?','Медленно расстегни на мне всё, что расстёгивается.']],
+[['Какая твоя самая смелая фантазия со мной?','Завяжи мне глаза на две минуты и делай со мной что хочешь — в рамках наших правил.'],['Что ты хотел(а) бы попробовать, но стеснялся(ась) предложить?','Мягко свяжи мне руки шарфом или поясом и целуй меня две минуты.'],['Какая ролевая игра тебе интересна?','Выбери роли для нас двоих и сыграй свою одну минуту. Я подыгрываю.'],['Где было самое необычное место, где ты меня хотел(а)?','Выбери любую комнату: мы идём туда на пять минут. Что там будет, решаешь ты.'],['Что тебе больше всего нравится из того, что мы делаем в постели?','Покажи на мне то, что тебе нравится больше всего. Одна минута.'],['Какую игрушку или аксессуар ты хотел(а) бы попробовать вместе?','Возьми любой предмет рядом — перо, лёд, шарф — и подразни меня минуту.'],['Опиши идеальную ночь со мной во всех подробностях.','Целуй меня от шеи вниз — так далеко, как я разрешу.'],['Что ты хочешь, чтобы я сделал(а) с тобой этой ночью?','Раздень меня до белья. Медленно.'],['Какое моё прикосновение сводит тебя с ума?','Кубик льда: проведи им по моему телу, где захочешь. Нет льда — холодные пальцы.'],['Если бы у нас была целая ночь без ограничений, с чего бы ты начал(а)?','Следующие пять минут ты главный(ая): я выполняю твои желания — в рамках наших правил.']]],
+guess:[
+['Где мне больше всего нравится, когда меня целуют?','Какое бельё на мне я сам(а) считаю самым красивым?','В какое время суток я обычно хочу больше всего?','Что заводит меня быстрее: слова, взгляд или прикосновения?'],
+['Какое у меня самое чувствительное место?','Какой поцелуй я люблю больше: нежный или страстный?','Какую нашу ночь я считаю лучшей?','Что я выберу: при свете или в темноте?'],
+['Какая у меня главная фантазия?','Что я хочу попробовать в следующий раз?','Какую роль я бы выбрал(а) в ролевой игре?','Что меня точно не заводит?']]};
+M.forEach(m=>{m.dn=m.both.concat(m.near);m.df=m.both.concat(m.far);m.lv=X18[m.id].map(a=>a.length);m.dx=[].concat(...X18[m.id])});
 const SUB={
 none:'Выберите, как играете сегодня: вместе с одним телефоном или на расстоянии, каждый со своего.',
 together:'Один телефон на двоих: читайте вопросы вслух, а тайные ответы выбирайте по очереди, передавая телефон.',
 apart:'Каждый со своего телефона: один создаёт игру, второй подключается по коду из 6 цифр.'};
-const DEF={mode:'close',seed:4821,names:['Солнце','Котик'],score:[2,1],match:[3,4],turn:1,pos:{close:4,choose:4,never:0,tod:0,guess:0},npos:{close:0,choose:0,never:0,tod:0,guess:0},tod:null,fx:null,v:0};
+const DEF={mode:'close',seed:4821,names:['Солнце','Котик'],score:[2,1],match:[3,4],turn:1,pos:{close:4,choose:4,never:0,tod:0,guess:0},npos:{close:0,choose:0,never:0,tod:0,guess:0},xpos:{close:0,choose:0,never:0,tod:0,guess:0},tod:null,fx:null,v:0};
 const NETK='pary-net';
 const R={ws:null,ready:false,code:'',token:'',mate:null,paired:false,manual:false,busy:'',err:'',errCode:'',kicked:false,down:false,tries:0,rt:0,last:0,codeIn:'',sig:''};
 let leaveArm=false;
@@ -331,19 +359,26 @@ let S=null,A={k:'',t:'',p:null},snap=null,typing=false,lastSt='',lastMe='',clrAr
 let SEC={k:'',step:'a',p:[null,null],tmp:null};
 const hist=[],ord={};
 let ME=null;try{const x=localStorage.getItem('pary-me');ME=x==='0'?0:x==='1'?1:null}catch(e){}
+let X=false,XA=false;try{X=localStorage.getItem('pary-18')==='1'}catch(e){}
 let PLAY=null;try{const x=localStorage.getItem('pary-play');PLAY=x==='together'||x==='apart'?x:null}catch(e){}
 try{const n=JSON.parse(localStorage.getItem(NETK)||'null');if(n&&/^\d{6}$/.test(n.code)&&typeof n.token==='string'){R.code=n.code;R.token=n.token;if(n.pl===0||n.pl===1)ME=n.pl}}catch(e){}
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem('pary-log'))||[]}catch(e){}if(!Array.isArray(LOG))LOG=[];
-const orders=()=>M.forEach((m,i)=>[['f',m.df,0],['n',m.dn,7]].forEach(([x,d,salt])=>{let s=(S.seed*7919+i*104729+salt*15485863)%2147483647||1;const a=d.map((_,k)=>k);for(let k=a.length-1;k>0;k--){s=s*16807%2147483647;const j=s%(k+1);[a[k],a[j]]=[a[j],a[k]]}ord[m.id+x]=a}));
+const shuf=(n,seed)=>{let s=seed%2147483647||1;const a=[...Array(n).keys()];for(let k=n-1;k>0;k--){s=s*16807%2147483647;const j=s%(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
+const orders=()=>M.forEach((m,i)=>{
+  [['f',m.df,0],['n',m.dn,7]].forEach(([x,d,salt])=>{ord[m.id+x]=shuf(d.length,S.seed*7919+i*104729+salt*15485863)});
+  let off=0;ord[m.id+'x']=[].concat(...m.lv.map((len,li)=>{const a=shuf(len,S.seed*7919+i*104729+(13+li)*15485863).map(k=>k+off);off+=len;return a}));
+});
 const mode=()=>M.find(m=>m.id===S.mode)||M[0];
 const raw=i=>(S.names[i]||'').trim()||`Игрок ${i+1}`;
 const nm=i=>esc(raw(i));
 const ini=i=>esc((raw(i)[0]||String(i+1)).toUpperCase());
 const tog=()=>PLAY==='together';
-const deck=m=>tog()?m.dn:m.df;
-const P=()=>tog()?S.npos:S.pos;
-const cur=()=>{const m=mode(),d=deck(m),p=P()[m.id]||0;return p<d.length?d[ord[m.id+(tog()?'n':'f')][p]]:null};
-const ckey=()=>`${tog()?'n':'f'}.${S.mode}.${S.seed}.${P()[S.mode]||0}`;
+const xx=()=>tog()&&X;
+const dk=()=>tog()?(X?'x':'n'):'f';
+const deck=m=>tog()?(X?m.dx:m.dn):m.df;
+const P=()=>tog()?(X?S.xpos:S.npos):S.pos;
+const cur=()=>{const m=mode(),d=deck(m),p=P()[m.id]||0;return p<d.length?d[ord[m.id+dk()][p]]:null};
+const ckey=()=>`${dk()}.${S.mode}.${S.seed}.${P()[S.mode]||0}`;
 const secret=id=>tog()&&(id==='choose'||id==='never');
 const actor=()=>SEC.step==='b'||SEC.step==='cover'?1-S.turn:S.turn;
 const conn=()=>PLAY==='apart'&&!R.manual&&R.ready&&!!R.ws&&R.ws.readyState===1;
@@ -567,6 +602,14 @@ function render(anim){
     $('#s'+j).textContent=S.score[i];$('#l'+j).textContent=pl(S.score[i],['очко','очка','очков']);
     const inp=$('#n'+j);inp.readOnly=PLAY==='apart'&&ME!==null&&i!==ME;if(document.activeElement!==inp)inp.value=S.names[i];
   });
+  $('#x18').setAttribute('aria-pressed',String(X));
+  if(tog()&&XA){
+    $('#ctop').innerHTML=`${icon(m.id)}<span>${m.name}</span><span class="cnt">18+</span>`;
+    $('#cbody').dataset.h='';$('#cbody').innerHTML='<div class="cover"><span class="b18big">18+</span><p class="q">Режим для взрослых</p><p class="pre">Пикантные вопросы и задания во всех играх: сначала флирт, дальше горячее. Включайте, только если вам обоим есть 18 и вы оба этого хотите.</p><p class="pre">Договоритесь о стоп-слове. Любую карточку можно пропустить без объяснений.</p></div>';
+    $('#cfoot').hidden=true;$('#ans').hidden=true;
+    $('#ctl').innerHTML='<button class="btn" data-a="x18no">Отмена</button><button class="btn pri" data-a="x18yes">Нам есть 18, включить</button>';
+    $('#rule').textContent='';save();draw();return;
+  }
   if(lob){
     $('#ctop').innerHTML=`${icon(m.id)}<span>${m.name}</span><span class="cnt">ждём партнёра</span>`;
     const cb=$('#cbody'),h=lobbyBody();
@@ -575,7 +618,7 @@ function render(anim){
     $('#ctl').innerHTML=lobbyCtl();$('#rule').textContent=m.rule;
     save();draw();setSync();pub();return;
   }
-  $('#ctop').innerHTML=`${icon(m.id)}<span>${m.name}</span><span class="cnt">${Math.min(p+1,n)} из ${n}</span>`;
+  $('#ctop').innerHTML=`${icon(m.id)}<span>${m.name}</span>${xx()?'<span class="b18">18+</span>':''}<span class="cnt">${Math.min(p+1,n)} из ${n}</span>`;
   $('#cbody').dataset.h='';$('#cbody').innerHTML=c?fxHtml()+body(m,c,t):'<p class="q">Колода пройдена!</p><p class="pre">Нажмите «Сначала», чтобы пройти её ещё раз, или выберите другую игру вверху.</p>';
   $('#cfoot').hidden=!c;$('#cfoot').innerHTML=c?foot(m,t):'';
   $('#ans').hidden=!c||tog();
@@ -592,7 +635,7 @@ function render(anim){
     $('#send').textContent=conn()?'Отправить':'Скопировать для чата';
   }
   $('#ctl').innerHTML=actions(m,c);
-  $('#rule').textContent=tog()?m.solo:m.rule;
+  $('#rule').textContent=tog()?m.solo+(X?' Любую карточку можно пропустить без объяснений.':''):m.rule;
   const card=$('#card');
   if(anim){card.classList.remove('sw');void card.offsetWidth;card.classList.add('sw')}
   snap=c?makeSnap(m,c,k):{k,has:false};
@@ -600,7 +643,7 @@ function render(anim){
 }
 const commit=anim=>{S.v=(S.v||0)+1;render(anim)};
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()};
-const resetPos=()=>[S.pos,S.npos].forEach(o=>Object.keys(o).forEach(k=>o[k]=0));
+const resetPos=()=>[S.pos,S.npos,S.xpos].forEach(o=>Object.keys(o).forEach(k=>o[k]=0));
 async function copyText(txt,btn,label){
   if(!txt)return;let ok=false;
   try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
@@ -707,6 +750,8 @@ function act(a,el){
   if(a==='copy'){copyText(cardText(false),el,'Скопировать карточку');return}
   if(a==='copylog'){copyText(LOG.slice().reverse().map(e=>e.q+'\n'+(e.a||[]).map(x=>`${x.n}: ${x.t}`).join('\n')).join('\n\n'),el,'Скопировать всё');return}
   if(a==='clearlog'){if(!clrArm){clrArm=true;el.textContent='Точно очистить?';setTimeout(()=>{clrArm=false;el.textContent='Очистить'},3000);return}clrArm=false;el.textContent='Очистить';LOG=[];try{localStorage.removeItem('pary-log')}catch(e){}renderLog();return}
+  if(a==='x18yes'){X=true;XA=false;try{localStorage.setItem('pary-18','1')}catch(e){}render(true);return}
+  if(a==='x18no'){XA=false;render(true);return}
   if(a==='create'){netCreate();return}
   if(a==='copycode'){copyText(R.code,el,'Скопировать код');return}
   if(a==='copylink'){copyText(gameLink(R.code),el,'Скопировать ссылку');return}
@@ -744,6 +789,7 @@ function act(a,el){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(a&&!a.disabled){const f=document.activeElement===a&&!!a.closest('#ctl');act(a.dataset.a,a);if(f&&!refocus('#ctl .pri:not(:disabled)'))refocus('#cbody button');return}
   const sw=e.target.closest('[data-setplay]');if(sw){setPlay(sw.dataset.setplay);return}
+  if(e.target.closest('#x18')){if(X){X=false;XA=false;try{localStorage.setItem('pary-18','0')}catch(e2){}}else XA=!XA;render(true);return}
   const tb=e.target.closest('[data-m]');if(tb&&tb.dataset.m!==S.mode){push();S.mode=tb.dataset.m;S.tod=null;S.fx=null;commit(true);return}
   const tm=e.target.closest('[data-tm]');if(tm){const v=tm.dataset.tm,f=document.activeElement===tm;startTm(parseInt(v,10)||0);if(f&&!refocus(`#cbody [data-tm="${v}"]`))refocus('#cbody [data-tm]');return}
   const pk=e.target.closest('[data-t]');if(pk){if(pk.disabled||(live()&&ME!==S.turn))return;S.tod=pk.dataset.t;commit(false);return}
@@ -761,7 +807,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='joinf'){e.preventDefault();netJoin()}});
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea')||!PLAY)return;
+  if(e.target.matches('input,textarea')||!PLAY||(XA&&tog()))return;
   if(e.key==='ArrowRight'){const b=$('#ctl .pri');if(b&&!b.disabled)b.click()}
   if(e.key==='ArrowLeft')act('back');
 });
@@ -802,7 +848,7 @@ function norm(src){
   const two=(a,d)=>Array.isArray(a)&&a.length===2?a.map(x=>Math.max(0,Math.min(9999,parseInt(x,10)||0))):d;
   s.score=two(src.score,s.score);s.match=two(src.match,s.match);
   if(src.turn===0||src.turn===1)s.turn=src.turn;
-  [['pos','df'],['npos','dn']].forEach(([f,dk])=>{const o=src[f];if(o&&typeof o==='object')M.forEach(m=>{const q=parseInt(o[m.id],10);s[f][m.id]=q>=0?Math.min(q,m[dk].length):0})});
+  [['pos','df'],['npos','dn'],['xpos','dx']].forEach(([f,dk])=>{const o=src[f];if(o&&typeof o==='object')M.forEach(m=>{const q=parseInt(o[m.id],10);s[f][m.id]=q>=0?Math.min(q,m[dk].length):0})});
   s.tod=src.tod==='t'||src.tod==='d'?src.tod:null;
   const f=src.fx;s.fx=f&&typeof f==='object'&&FXE.includes(f.e)&&(f.p===0||f.p===1)?{e:f.e,p:f.p,i:Math.max(0,parseInt(f.i,10)||0)%5}:null;
   s.v=Math.max(0,parseInt(src.v,10)||0);
