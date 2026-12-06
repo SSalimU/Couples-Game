@@ -1,0 +1,16 @@
+{
+  "name": "igry-dlya-par",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Игры для пар: вместе на одном телефоне или на расстоянии по 6-значному коду",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

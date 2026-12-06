@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e2334f">
+<meta name="description" content="Игры для пар: вопросы, «Что выберешь?», «Я никогда не…», правда или действие. Вместе на одном телефоне или на расстоянии по коду.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2212%22 cy=%2216%22 r=%229%22 fill=%22%23ffc93c%22/%3E%3Ccircle cx=%2220%22 cy=%2216%22 r=%229%22 fill=%22%237cc7ff%22 fill-opacity=%22.85%22/%3E%3C/svg%3E">
+<title>Игры для пар</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: tender and playful, two people playing side by side or in different cities
+   IDEA a tin-can string telephone: two cans, one string, a card pegged in the middle
+   PICTURE the string stretched across the band from each player's can, the card hanging on a wooden peg
+   COLOUR strawberry red band, white card, each game has its own colour stripe; players are sun yellow and sky blue
+   TYPE Unbounded for titles and labels + Nunito for questions and answers
+   LAYOUT laptop: player, card, player across the red band; phone: two players in a row, card hanging on a thread below */
+:root{color-scheme:light dark;--bg:light-dark(#fff6f7,#170910);--ink:light-dark(#2b0b16,#ffe8ec);--muted:light-dark(#80505d,#c99aa8);--band:light-dark(#e2334f,#3d0d1c);--bink:light-dark(#ffffff,#ffe3e9);--card:light-dark(#ffffff,#27111b);--cink:light-dark(#2b0b16,#ffe8ec);--line:light-dark(#f1cfd6,#4c2332);--str:light-dark(#fff1dc,#e4bf8e);--acc:light-dark(#c8102e,#ff8fa3);--p1:#ffc93c;--p2:#7cc7ff;--m:#e5383b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font-family:inherit}
+[hidden]{display:none!important}
+body:not([data-play=apart]) [data-only=apart],body:not([data-play=together]) [data-only=together]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top{background:var(--band);color:var(--bink)}
+.head{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:end}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 Unbounded,"Arial Black",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:12px 0 0;max-width:52ch;opacity:.94}
+.playsw{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:16px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--bink) 16%,transparent)}
+.playsw button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--bink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.playsw button:hover{background:color-mix(in srgb,var(--bink) 14%,transparent)}
+.playsw button[aria-pressed=true]{background:var(--bink);color:var(--band)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid color-mix(in srgb,var(--bink) 50%,transparent);background:transparent;color:var(--bink);font:800 15px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bink)}
+.tab:hover{border-color:var(--bink)}
+.tab[aria-selected=true]{background:var(--bink);color:var(--band);border-color:var(--bink)}
+.start{max-width:1240px;margin:0 auto;padding:30px max(5vw,16px) 56px}
+.start h2{margin-bottom:18px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;text-align:left;background:var(--card);color:var(--cink);border:3px solid transparent;border-radius:24px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.15);cursor:pointer;font:inherit}
+.choice:hover{border-color:var(--pc)}
+.choice:active{transform:translateY(2px)}
+.choice svg{grid-row:span 2;width:96px;height:76px}
+.choice b{font:700 clamp(20px,2.2vw,26px)/1.1 Unbounded,sans-serif;align-self:end}
+.choice span{color:var(--muted);font-size:16px;line-height:1.4;align-self:start}
+.stage{position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,560px) minmax(150px,1fr);grid-template-areas:"p1 card p2";gap:0 24px;padding:0 max(5vw,16px) 44px}
+#str{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#str .s{fill:none;stroke:var(--str);stroke-width:2.5;stroke-linecap:round}
+#str .sh{fill:none;stroke:rgba(0,0,0,.16);stroke-width:2.5}
+.chip{position:relative;grid-area:p1;align-self:start;justify-self:center;margin-top:126px;width:min(100%,190px);background:var(--card);color:var(--cink);border-radius:20px;padding:14px 12px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.14)}
+#c2{grid-area:p2}
+.chip.on{outline:3px solid var(--pc);outline-offset:3px}
+.av{position:relative;width:52px;height:52px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;font:700 22px Unbounded,sans-serif;color:#2b0b16;background:var(--pc)}
+.you{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:800 13px/1 Nunito,sans-serif;padding:3px 7px;border-radius:99px;background:var(--cink);color:var(--card);white-space:nowrap}
+.chip input{width:100%;min-height:44px;font-weight:800;font-size:17px;text-align:center;border:1.5px dashed transparent;border-radius:10px;padding:6px 4px;background:transparent;color:inherit}
+.chip input:hover{border-color:var(--line)}
+.chip input:focus-visible{outline:none;border-color:var(--muted)}
+.pts{font:700 30px/1 Unbounded,sans-serif;white-space:nowrap}
+.pts small{display:block;font:700 14px Nunito,sans-serif;color:var(--muted);margin-top:4px}
+.now{display:inline-block;margin-top:10px;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--pc);color:#2b0b16;visibility:hidden}
+.chip.on .now{visibility:visible}
+.mid{grid-area:card;position:relative;padding-top:96px}
+.card{position:relative;background:var(--card);color:var(--cink);border-radius:24px;min-height:330px;display:flex;flex-direction:column;box-shadow:0 10px 0 rgba(0,0,0,.15);transform-origin:50% -24px}
+.card.sw{animation:sw .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes sw{0%{transform:rotate(-6deg) translateY(-8px);opacity:.3}55%{transform:rotate(2deg)}100%{transform:none;opacity:1}}
+.peg{position:absolute;left:50%;top:-34px;width:16px;height:48px;margin-left:-8px;border-radius:4px 4px 7px 7px;background:linear-gradient(90deg,#b0703a,#ebb97c 50%,#a3642c);box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2}
+.peg::after{content:"";position:absolute;left:-3px;right:-3px;top:14px;height:6px;border-radius:3px;background:#cfd5dc;box-shadow:inset 0 -2px 0 #8e98a3}
+.ctop{display:flex;align-items:center;gap:10px;background:var(--m);color:#fff;padding:14px 20px;border-radius:24px 24px 0 0;font:700 14px Unbounded,sans-serif}
+.ctop svg{width:26px;height:26px;flex:none}
+.cnt{margin-left:auto;font:800 14px Nunito,sans-serif;white-space:nowrap;opacity:.92}
+.cbody{flex:1;padding:26px 26px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.q{font-weight:800;font-size:clamp(21px,2.6vw,28px);line-height:1.28;margin:0;text-wrap:balance}
+.pre{font-weight:700;font-size:16px;color:var(--muted);margin:0}
+.pre.tech{font-size:12px;font-weight:600;opacity:.75;margin-top:8px}
+.send.big{width:100%;min-height:56px;font-size:17px}
+.joinf{display:flex;flex-wrap:wrap;gap:8px}
+.joinf input{flex:1 1 150px;min-height:56px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--cink);font:700 22px/1 Unbounded,sans-serif;letter-spacing:.08em;text-align:center}
+.joinf input::placeholder{font:700 16px Nunito,sans-serif;letter-spacing:0;color:var(--muted)}
+.joinf input:focus-visible{outline:none;border-color:var(--m)}
+.joinf .send{flex:1 1 140px;min-height:56px}
+.err{margin:0;font-weight:800;color:var(--acc)}
+.bigcode{margin:2px 0 0;font:700 clamp(34px,8vw,46px)/1.1 Unbounded,sans-serif;letter-spacing:.04em;color:var(--cink);font-variant-numeric:tabular-nums;user-select:all}
+.or{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.opt{border:2px solid transparent;cursor:pointer;color:var(--cink);background:color-mix(in srgb,var(--m) 13%,var(--card));border-radius:16px;padding:18px 14px;font-weight:800;font-size:clamp(18px,2.1vw,22px);line-height:1.25;text-align:center;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-wrap:balance}
+.opt:hover{border-color:color-mix(in srgb,var(--m) 50%,transparent)}
+.opt[aria-pressed=true]{border-color:var(--m)}
+.opt.ro,.opt:disabled{cursor:default}
+.opt:disabled:not([aria-pressed=true]):hover{border-color:transparent}
+.yn button:disabled{cursor:default}
+.yn button:disabled:not([aria-pressed=true]){opacity:.5}
+.yn button:disabled:not([aria-pressed=true]):hover{background:transparent}
+.opt.ro:hover{border-color:transparent}
+.tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.tags span{font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--pc);color:#2b0b16}
+.ili{font:700 13px Unbounded,sans-serif;color:var(--m);text-align:center}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pick button,.yn button,.whoami button{min-height:52px;border-radius:14px;border:2px solid var(--m);background:transparent;color:var(--cink);font:700 15px Unbounded,sans-serif;cursor:pointer}
+.pick button:hover,.yn button:hover,.whoami button:hover{background:color-mix(in srgb,var(--m) 12%,transparent)}
+.pick button[aria-pressed=true],.yn button[aria-pressed=true]{background:var(--m);color:#fff}
+.tmr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tmr button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--m);background:transparent;color:var(--cink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.tmr button:hover{background:color-mix(in srgb,var(--m) 12%,transparent)}
+.tmr button:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.tmv{font:700 28px/1 Unbounded,sans-serif;color:var(--m);font-variant-numeric:tabular-nums;margin-right:auto}
+.tml{font-weight:800;color:var(--muted);margin-right:auto}
+.chip.wait{opacity:.6}
+.chip.wait .pts{visibility:hidden}
+.chip input:read-only{cursor:default}
+.chip input:read-only:hover{border-color:transparent}
+.av.ghost{background:transparent;border:3px dashed var(--line);color:var(--muted)}
+.linkt{margin:0;font-size:14px;font-weight:700;color:var(--muted);overflow-wrap:anywhere;user-select:all}
+.pick button:disabled{cursor:default}
+.pick button:disabled:not([aria-pressed=true]){opacity:.5}
+.pick button:disabled:not([aria-pressed=true]):hover{background:transparent}
+.invite{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;padding:8px 8px 8px 16px;border-radius:18px;background:color-mix(in srgb,var(--bink) 16%,transparent);font-weight:800;max-width:52ch}
+.invite span{flex:1 1 12em}
+.turnrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
+.who{display:inline-flex;align-items:center;font-weight:800;font-size:15px;padding:4px 12px;border-radius:99px;background:var(--pc);color:#2b0b16}
+.peek{font-weight:700;font-size:15px;color:var(--muted)}
+.cover{display:grid;justify-items:center;text-align:center;gap:10px}
+.cover .av{width:84px;height:84px;margin:0;font-size:34px}
+.duo{display:flex}
+.duo .av+.av{margin-left:-16px;box-shadow:0 0 0 4px var(--card)}
+.fx{margin:0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--pc) 30%,var(--card));font-weight:800;font-size:15px;line-height:1.35}
+.verdict{margin:0;font:700 clamp(18px,2.2vw,22px)/1.25 Unbounded,sans-serif;color:var(--m);text-wrap:balance}
+.rv{display:grid;gap:8px}
+.rv p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--pc) 24%,var(--card));font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.ans{border-top:1.5px dashed var(--line);padding:14px 22px 16px;display:grid;gap:10px}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#lines{display:grid;gap:8px}
+#lines:empty{display:none}
+.ln{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
+.ln i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--pc)}
+.ln.dim{color:var(--muted);font-weight:700;font-size:15px}
+.ln.res{font-weight:800;color:var(--m)}
+.whoami{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.whoami span{grid-column:1/-1;font-weight:800}
+.draft{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.draft textarea{flex:1 1 220px;min-height:50px;max-height:180px;resize:vertical;font-size:16px;line-height:1.4;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--cink)}
+.draft textarea:focus-visible{outline:none;border-color:var(--m)}
+.send{flex:0 0 auto;min-height:50px;padding:0 18px;border-radius:12px;border:0;background:var(--m);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.cfoot{border-top:1.5px dashed var(--line);padding:12px 22px;font-weight:700;font-size:15px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between}
+.cfoot b{color:var(--cink)}
+.ctl{display:flex;gap:10px;margin-top:22px}
+.btn{min-height:50px;padding:0 18px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid color-mix(in srgb,var(--bink) 60%,transparent);background:transparent;color:var(--bink);flex:1}
+.btn:hover{border-color:var(--bink)}
+.btn.pri{background:var(--bink);color:#2b0b16;border-color:var(--bink);flex:1.4}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.back{flex:none;width:50px;padding:0;display:grid;place-items:center}
+.btn.back svg{width:22px;height:22px}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.mini{flex:none;min-height:44px;padding:0 16px;font-size:15px}
+.btn:focus-visible,.tab:focus-visible,.link:focus-visible,.code input:focus-visible,.playsw button:focus-visible,.choice:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+.pick button:focus-visible,.yn button:focus-visible,.whoami button:focus-visible,.opt:focus-visible,.send:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:12px}
+.link{background:none;border:0;color:var(--bink);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer;padding:0 2px}
+.code{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;font-weight:700;font-size:15px}
+.code input{width:6.4em;min-height:44px;font-weight:800;font-size:16px;text-align:center;border-radius:10px;border:2px solid color-mix(in srgb,var(--bink) 55%,transparent);background:color-mix(in srgb,var(--bink) 12%,transparent);color:var(--bink)}
+.code input::placeholder{color:color-mix(in srgb,var(--bink) 60%,transparent)}
+.sync{display:flex;flex-wrap:wrap;gap:0 10px;align-items:flex-start;margin:12px 0 0;font-weight:700;font-size:15px;max-width:62ch}
+.sync i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px;background:color-mix(in srgb,var(--bink) 45%,transparent)}
+.sync span{flex:1 1 0}
+.sync .link{min-height:28px;font-size:15px}
+.sync.wait i{background:var(--p1)}
+.sync.live i{background:var(--p2);box-shadow:0 0 0 4px color-mix(in srgb,var(--p2) 35%,transparent)}
+.rule{margin:6px 0 0;font-size:15px;max-width:62ch;opacity:.94}
+.start .rule{margin-top:22px}
+.band{padding:clamp(32px,4vw,60px) max(5vw,16px)}
+.logband{border-bottom:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-bottom:12px}
+.lhead h2{margin:0}
+.lhead .link{color:var(--acc)}
+.log{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px 28px}
+.log li{border-top:2px solid var(--line);padding-top:10px}
+.log p{margin:0 0 4px;overflow-wrap:anywhere;white-space:pre-line}
+.log .lq{font-weight:800}
+.low{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px 56px}
+h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.steps{margin:0;padding-left:1.3em}
+.steps li{margin-bottom:12px;padding-left:4px}
+.steps li::marker{color:var(--acc);font-weight:800}
+.small{font-size:14px;color:var(--muted);margin:16px 0 0}
+.games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.games li{border-top:2px solid var(--line);padding-top:10px}
+.games b{display:block;font-size:17px}
+.games span{display:block;color:var(--muted);font-size:15px}
+.games a{color:var(--acc);font-weight:700;font-size:15px}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.tabs{justify-content:flex-start}}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"p1 p2" "card card";gap:0 12px}.chip{margin-top:78px;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px 12px 8px 8px;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.14)}.av{width:40px;height:40px;margin:0;font-size:17px}.chip input{text-align:left;font-size:16px}.pts{font-size:22px}.pts small,.now{display:none}.mid{padding-top:52px}}
+@media(max-width:600px){body:not([data-play=""]) .sub{display:none}.head{padding-top:20px}.playsw{margin-top:12px}.opt{padding:14px 12px}.tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * max(5vw,16px));padding:2px max(5vw,16px) 6px;scrollbar-width:none}.tab{flex:none}.low{grid-template-columns:minmax(0,1fr)}.games{grid-template-columns:minmax(0,1fr)}.choices{grid-template-columns:minmax(0,1fr)}.choice{padding:18px;gap:4px 14px}.choice svg{width:68px;height:54px}.cbody{padding:22px 18px 16px}.ans{padding:14px 16px}.cfoot{padding:12px 18px}.or{grid-template-columns:minmax(0,1fr)}.opt{min-height:0}.btn{padding:0 10px;font-size:15px}.send{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.card.sw{animation:none}}
+</style>
+</head>
+<body data-play="">
+<div class="top">
+  <header class="head">
+    <div>
+      <h1>Игры для пар</h1>
+      <p class="sub" id="sub">Выберите, как играете сегодня: вместе с одним телефоном или на расстоянии, каждый со своего.</p>
+      <div class="playsw" id="playsw" role="group" aria-label="Как играете" hidden><button type="button" data-setplay="together">Вместе</button><button type="button" data-setplay="apart">На расстоянии</button></div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Выбор игры" hidden></nav>
+  </header>
+  <section class="start" id="start" hidden>
+    <h2>Как играете сегодня?</h2>
+    <div class="choices">
+      <button type="button" class="choice" data-setplay="together" style="--pc:var(--p1)"><svg viewBox="0 0 96 76" aria-hidden="true"><circle cx="17" cy="27" r="13" fill="var(--p1)"/><path d="M1 74c0-13 7-21 16-21s16 8 16 21z" fill="var(--p1)"/><circle cx="79" cy="27" r="13" fill="var(--p2)"/><path d="M63 74c0-13 7-21 16-21s16 8 16 21z" fill="var(--p2)"/><rect x="35" y="18" width="26" height="46" rx="6" fill="#2b0b16"/><rect x="38.5" y="24" width="19" height="32" rx="2.5" fill="#fff"/><rect x="38.5" y="24" width="19" height="7" rx="2.5" fill="#e5383b"/><path d="M42 38h12M42 43h12M42 48h8" stroke="#c9a0ab" stroke-width="2" stroke-linecap="round"/></svg><b>Мы вместе</b><span>Один телефон на двоих. Отвечаете вслух, а тайные ответы выбираете по очереди, передавая телефон.</span></button>
+      <button type="button" class="choice" data-setplay="apart" style="--pc:var(--p2)"><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M26 34Q48 66 70 34" fill="none" stroke="#c48a4a" stroke-width="2.5" stroke-linecap="round"/><rect x="2" y="20" width="24" height="28" rx="2" fill="#b6bec6"/><rect x="7" y="20" width="12" height="28" fill="var(--p1)"/><ellipse cx="26" cy="34" rx="4.5" ry="14" fill="#4a535d" stroke="#eef2f6" stroke-width="2"/><rect x="70" y="20" width="24" height="28" rx="2" fill="#b6bec6"/><rect x="77" y="20" width="12" height="28" fill="var(--p2)"/><ellipse cx="70" cy="34" rx="4.5" ry="14" fill="#4a535d" stroke="#eef2f6" stroke-width="2"/></svg><b>Мы на расстоянии</b><span>У каждого свой телефон. Один создаёт игру и получает код из 6 цифр, второй подключается по этому коду.</span></button>
+    </div>
+    <p class="rule">Режим можно сменить в любой момент вверху страницы. Очки у каждого свои и сохраняются при смене.</p>
+  </section>
+  <section class="stage" id="stage" hidden>
+    <svg id="str" aria-hidden="true"></svg>
+    <div class="chip" id="c1" style="--pc:var(--p1)"><div class="av" id="a1"></div><input id="n1" maxlength="16" aria-label="Имя первого игрока"><div class="pts"><span id="s1">0</span><small id="l1">очков</small></div><span class="now">Сейчас ход</span></div>
+    <div class="chip" id="c2" style="--pc:var(--p2)"><div class="av" id="a2"></div><input id="n2" maxlength="16" aria-label="Имя второго игрока"><div class="pts"><span id="s2">0</span><small id="l2">очков</small></div><span class="now">Сейчас ход</span></div>
+    <div class="mid" id="mid">
+      <article class="card" id="card">
+        <div class="peg"></div>
+        <header class="ctop" id="ctop"></header>
+        <div class="cbody" id="cbody" aria-live="polite"></div>
+        <div class="ans" id="ans">
+          <div class="yn" id="yn"><button type="button" data-pick="y">Было</button><button type="button" data-pick="n">Не было</button></div>
+          <div id="lines" aria-live="polite"></div>
+          <div class="whoami" id="whoami" hidden></div>
+          <form class="draft" id="draft"><label class="sr" for="txt">Ваш ответ</label><textarea id="txt" rows="2" maxlength="300"></textarea><button class="send" id="send" type="submit">Отправить</button></form>
+        </div>
+        <footer class="cfoot" id="cfoot"></footer>
+      </article>
+      <div class="ctl" id="ctl"></div>
+      <div class="tools">
+        <button class="link" data-a="copy" id="cp" data-only="apart">Скопировать карточку</button>
+        <button class="link" data-a="new">Новая игра</button>
+        <button class="link" data-a="shuffle">Перемешать</button>
+      </div>
+      <p class="sync" id="sync" data-only="apart"><i></i><span id="synct">Подключаемся…</span><button class="link" data-a="relive" id="relive" hidden>вернуться к живой игре</button><button class="link" data-a="leave" id="leavebtn" hidden>выйти из игры</button></p>
+      <p class="rule" id="rule"></p>
+    </div>
+  </section>
+</div>
+<section class="band logband" id="logsec" hidden>
+  <div class="wrap">
+    <div class="lhead"><h2>Ваши ответы</h2><button class="link" data-a="copylog" id="cplog">Скопировать всё</button><button class="link" data-a="clearlog" id="clrlog">Очистить</button></div>
+    <ul class="log" id="log"></ul>
+  </div>
+</section>
+<section class="band" id="lowband" hidden>
+  <div class="low">
+    <div data-only="together">
+      <h2>Как играть вместе</h2>
+      <ol class="steps">
+        <li>Положите телефон между собой. Имена можно поменять прямо в карточках игроков.</li>
+        <li>Ходите по очереди: карточка того, чей сейчас ход, обведена цветом.</li>
+        <li>В «Ближе», «Правде или действии» и «Угадай меня» отвечайте вслух, а очки ставьте кнопками под карточкой.</li>
+        <li>В «Что выберешь?» и «Я никогда не…» выбор тайный: выберите вариант, нажмите «Готово» и передайте телефон, не подглядывая. Когда выберете оба, нажмите «Показать результат».</li>
+      </ol>
+      <p class="small">Связь между телефонами здесь не нужна: ход и очки хранятся на этом телефоне. Имена и счёт на старте даны для примера.</p>
+    </div>
+    <div data-only="apart">
+      <h2>Как играть на расстоянии</h2>
+      <ol class="steps">
+        <li>Один нажимает «На расстоянии» → «Создать игру» и получает код из 6 цифр.</li>
+        <li>Второй открывает этот сайт у себя, выбирает «На расстоянии» и вводит код в поле «Код из 6 цифр». Можно просто отправить ссылку с кодом — он подставится сам.</li>
+        <li>Кто создал игру — Солнце, кто подключился — Котик. Имена можно поменять в карточках игроков, каждый меняет своё.</li>
+        <li>Каждый отвечает за себя. В «Что выберешь?», «Я никогда не…» и «Угадай меня» ответ партнёра откроется, когда ответите оба. Очко засчитывает партнёр.</li>
+        <li>Если кто-то закрыл сайт или пропала связь, игра ждёт на той же карточке: просто откройте сайт снова.</li>
+      <p class="small">Сервер хранит только текущую партию: имена, счёт, карточку и ответы на неё. Через три дня без игры она удаляется. История ответов остаётся на каждом устройстве в разделе «Ваши ответы».</p>
+    </div>
+    <div>
+      <h2>Когда захочется чего-то другого</h2>
+      <ul class="games">
+        <li><b>It Takes Two и Split Fiction</b><span>Приключения строго на двоих. Покупает один, второй играет бесплатно по Friend's Pass.</span></li>
+        <li><b>Stardew Valley</b><span>Общая ферма: сажать, рыбачить, обустраивать дом. Спокойные вечера вместе.</span></li>
+        <li><b>GeoGuessr</b><span>Угадываете страну по уличной панораме, спорите и смеётесь.</span><a href="https://www.geoguessr.com">geoguessr.com</a></li>
+        <li><b>Board Game Arena</b><span>Сотни настольных игр в браузере, многие рассчитаны на двоих.</span><a href="https://boardgamearena.com">boardgamearena.com</a></li>
+        <li data-only="apart"><b>Teleparty</b><span>Смотрите один фильм синхронно и переписываетесь по ходу.</span><a href="https://www.teleparty.com">teleparty.com</a></li>
+        <li><b>Lichess</b><span>Шахматы с партнёром, бесплатно и без рекламы.</span><a href="https://lichess.org">lichess.org</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,f)=>{const a=n%10,b=n%100;return f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]};
+const IC={
+close:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+choose:'<path d="M12 21v-8M12 13 6 5M12 13l6-8M6 5h4M6 5v4M18 5h-4M18 5v4"/>',
+never:'<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14c0 4-2.7 7-6.5 7-2.6 0-4.3-1.3-5.6-3.6L4 13.6a1.6 1.6 0 0 1 2.7-1.6L8 14"/>',
+tod:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/>',
+guess:'<path d="M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M10 8.3a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3"/><circle cx="12" cy="13.8" r=".6" fill="currentColor"/>'};
+const icon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id]}</svg>`;
+const M=[
+{id:'close',name:'Ближе',color:'#e5383b',rule:'Отвечаете оба, письменно. Следующая карточка откроется, когда ответите оба.',solo:'Читайте вопрос вслух и отвечайте оба. Первым отвечает тот, чей ход; второй может задать один уточняющий вопрос.',
+both:['Какой момент из нашего знакомства ты вспоминаешь чаще всего?','Когда ты понял(а), что я тебе нравлюсь? Что тогда почувствовал(а)?','О чём ты мечтал(а) в детстве и что из этого до сих пор с тобой?','За что ты благодарен(на) этой неделе?','Какая моя привычка тебя больше всего умиляет?','Чему ты научился(ась) благодаря нашим отношениям?','Какая песня напоминает тебе обо мне и почему?','Что для тебя значит «дом»?','Какой комплимент ты помнишь уже много лет?','Какое твоё самое тёплое воспоминание из детства?','Что ты хотел(а) бы, чтобы я о тебе знал(а), но ещё не рассказывал(а)?','Какой маленький жест с моей стороны значит для тебя больше всего?','Где ты видишь нас через пять лет?','Что тебя рассмешило сегодня?','Назови три вещи, которые ты во мне ценишь. Без повторов из прошлого раза!','Какая традиция могла бы быть только нашей?','Какой поступок в своей жизни ты считаешь самым смелым?','Когда ты в последний раз плакал(а) и из-за чего?'],
+near:['Посмотри мне в глаза 30 секунд молча. Что ты почувствовал(а)?','Что тебе больше всего нравится в наших вечерах вдвоём?','Возьми меня за руку. Что тебе хочется сказать прямо сейчас, но обычно не говоришь?','Что из того, что мы делаем вместе, ты хотел(а) бы делать чаще?','Какой момент сегодняшнего дня рядом со мной ты запомнишь?','Что ты заметил(а) во мне, только когда мы стали проводить много времени вместе?','Какое наше совместное фото ты бы повесил(а) на стену и почему?','Чему ты хочешь, чтобы мы научились вместе?','Где рядом со мной тебе уютнее всего?'],
+far:['Что тебе помогает, когда грустно? Как я могу помочь издалека?','Опиши наш идеальный день, когда мы наконец будем рядом.','Чего ты честно боишься в отношениях на расстоянии?','Если бы ты мог(ла) прямо сейчас телепортироваться ко мне, что бы мы сделали в первые пять минут?','Расскажи свой сегодняшний день так, будто я был(а) рядом с утра до вечера.','Что ты сейчас видишь вокруг себя? Опиши так, чтобы я смог(ла) представить.','Когда ты скучаешь по мне сильнее всего: утром, днём или ночью?','Что мы сделаем в первый вечер, когда снова окажемся в одном городе?','Какое моё сообщение поддержало тебя больше всего?','Что помогает тебе чувствовать, что я рядом, даже когда я далеко?']},
+{id:'choose',name:'Что выберешь?',color:'#2b59c3',rule:'Каждый нажимает свой вариант. Выбор партнёра откроется, когда выберете оба, а совпадения посчитаются сами.',solo:'Выбирайте по очереди и передавайте телефон, не подглядывая. Результат откроете вместе, совпадения посчитаются сами.',
+both:[['Дом у моря','Домик в горах'],['Путешествие с рюкзаком','Отель «всё включено»'],['Свидание на крыше','Пикник в лесу'],['Утро без будильника','Вечер без телефона'],['Завести собаку','Завести кошку'],['Готовить ужин вместе','Заказать доставку и смотреть кино'],['Узнать, что будет через 10 лет','Изменить один день из прошлого'],['Говорить на всех языках мира','Играть на любом инструменте'],['Ночь в палатке под звёздами','Ночь в старинном замке'],['Неделя без интернета','Неделя без сладкого'],['Отпуск зимой в снегах','Отпуск летом у воды'],['Всю жизнь есть только пиццу','Всю жизнь есть только суши'],['Спеть дуэтом в караоке при всех','Станцевать вдвоём на площади'],['Читать мои мысли','Чтобы я читал(а) твои'],['Всегда начинать мириться','Всегда начинать разговор о чувствах'],['Большая свадьба','Тихо расписаться вдвоём'],['Сериал на двоих','Одна игра на двоих']],
+near:[['Завтрак в постель','Ужин при свечах'],['Обниматься под пледом с фильмом','Гулять ночью по городу'],['Чтобы я сделал(а) тебе массаж','Чтобы я приготовил(а) твоё любимое блюдо'],['Прямо сейчас потанцевать','Прямо сейчас валяться и болтать'],['Устроить фотосессию вдвоём','Сделать что-то руками вместе: слепить, нарисовать, собрать'],['Весь выходной дома вдвоём','Весь выходной в поездке']],
+far:[['Созваниваться каждый день по 10 минут','Раз в неделю, но на целый вечер'],['Письма от руки по почте','Голосовые по 5 минут каждый день'],['Неожиданный приезд','Встреча, которую долго планировали'],['Телепортироваться раз в месяц на неделю','Каждый день, но на час'],['Смотреть один фильм синхронно','Играть вместе в онлайн-игру'],['Засыпать под созвон','Желать спокойной ночи голосовым'],['Посылка с сюрпризом','Доставка еды к двери'],['Встретиться в моём городе','Встретиться в твоём городе'],['Ехать на встречу на поезде','Лететь на самолёте']]},
+{id:'never',name:'Я никогда не…',color:'#ef7d1a',rule:'Каждый отвечает «Было» или «Не было». Ответы откроются, когда ответите оба. Было — расскажи историю.',solo:'Каждый тайно жмёт «Было» или «Не было» и передаёт телефон. Ответы откроете вместе. Было — расскажи историю.',
+both:['перечитывал(а) нашу старую переписку','ревновал(а) из-за чьего-то лайка','плакал(а) над мультфильмом','ел(а) десерт вместо ужина','пел(а) в душе во весь голос','опаздывал(а) на поезд или самолёт','писал(а) «уже выхожу», ещё не одевшись','разговаривал(а) с котом или растением как с человеком','забывал(а) важную дату','танцевал(а) один(одна) в комнате под любимую песню','учил(а) фразу на другом языке, чтобы кого-то впечатлить','хранил(а) билет или чек на память','смотрел(а) один и тот же фильм больше пяти раз','писал(а) длинное сообщение и удалял(а), так и не отправив','разбивал(а) экран телефона'],
+near:['притворялся(ась) спящим(ей), чтобы ещё полежать рядом с тобой','тайком съедал(а) последний кусочек, который ты оставил(а) себе','смотрел(а) на тебя, пока ты спишь','носил(а) твою футболку или худи без спроса','специально проигрывал(а) тебе в игре','делал(а) вид, что мне нравится блюдо, которое ты приготовил(а)','засыпал(а) посреди фильма, который мы смотрели вместе'],
+far:['засыпал(а) во время нашего созвона','говорил(а), что плохая связь, чтобы закончить разговор','тайком делал(а) скриншот нашего видеозвонка','искал(а) билеты к тебе посреди ночи','обнимал(а) вещь, которая пахнет тобой','ставил(а) нашу фотографию на заставку телефона','не спал(а) до утра, чтобы ещё поговорить с тобой','отправлял(а) сообщение для тебя не тому человеку','считал(а) дни до нашей встречи','переслушивал(а) твоё голосовое несколько раз подряд']},
+{id:'tod',name:'Правда или действие',color:'#7b2cbf',rule:'Тот, чей ход, выбирает правду или действие. Правду пиши в поле ответа, фото и голосовые присылай в мессенджер. Очко засчитывает партнёр.',solo:'Тот, чей ход, выбирает правду или действие. Правду рассказывай вслух, действие выполняй прямо сейчас, таймер поможет. Сделал — очко.',
+both:[['Какая моя фраза запомнилась тебе больше всего?','Опиши тремя словами, как я выгляжу, когда только проснулся(ась).']],
+near:[['Что ты подумал(а) обо мне при первой встрече?','Сделай мне массаж плеч одну минуту.'],['Какое твоё самое неловкое воспоминание?','Спой припев любой песни, глядя мне в глаза.'],['Что ты гуглил(а) последним?','Покажи одно из последних пяти фото в галерее — номер выбирает партнёр.'],['О чём ты мне ещё ни разу не говорил(а)?','Потанцуй со мной медленный танец под песню, которую выберешь сам(а).'],['Чего ты стесняешься?','Сделай 10 приседаний и вместо цифр считай вслух комплименты мне.'],['Кому ты писал(а) последним, кроме меня?','Нарисуй мой портрет за 60 секунд, пока я позирую.'],['Чем ты гордишься в этом году?','Расскажи анекдот. Не рассмешил(а) — рассказывай ещё один.'],['Какое у тебя тайное удовольствие, о котором мало кто знает?','Говори со мной минуту с акцентом, который выберет партнёр.'],['Какой подарок от меня тебе запомнился больше всего?','Принеси мне что-нибудь вкусное и подай, как официант в ресторане.'],['Когда ты в последний раз мне соврал(а)? Пусть даже по мелочи.','Сочини и прочитай мне четверостишие обо мне прямо сейчас.'],['Что тебе во мне нравится больше всего внешне?','Обними меня и не отпускай, пока я не досчитаю до 30.'],['О чём ты думаешь перед сном?','Изобрази меня, когда я голодный(ая). Партнёр оценивает похожесть.'],['Какая черта в себе тебя раздражает?','Сделай мне новую причёску за одну минуту.'],['Кто из нас первым извиняется после ссоры, по-твоему?','Поцелуй меня трижды: в щёку, в лоб и в ладонь.'],['Какое наше свидание тебе запомнилось больше всего?','Покажи без слов фильм, а партнёр угадывает за минуту.'],['Что во мне тебя удивило, когда мы стали больше времени проводить вместе?','Скажи мне пять комплиментов подряд, не повторяясь.'],['Какую мою привычку ты бы хотел(а) перенять?','Опиши мою руку так, будто видишь её впервые.']],
+far:[['Что ты подумал(а) обо мне при первой встрече?','Пришли фото самой странной вещи в твоей комнате.'],['Какое твоё самое неловкое воспоминание?','Запиши голосовое, где поёшь припев любой песни.'],['Что ты гуглил(а) последним?','Пришли одно из последних пяти фото в галерее — номер выбирает партнёр.'],['О чём ты мне ещё ни разу не говорил(а)?','Расскажи про свой день одними эмодзи.'],['Чего ты стесняешься?','Сделай 10 приседаний и пришли голосовое, где считаешь вслух.'],['Кому ты писал(а) последним, кроме меня?','Нарисуй мой портрет за 60 секунд и пришли фото.'],['Чем ты гордишься в этом году?','Напиши анекдот, который меня рассмешит. Не рассмешит — пиши ещё один.'],['Какое у тебя тайное удовольствие, о котором мало кто знает?','Пришли голосовое: любая фраза с акцентом, который выберет партнёр.'],['Какой подарок от меня тебе запомнился больше всего?','Пришли фото своего холодильника изнутри.'],['Когда ты в последний раз мне соврал(а)? Пусть даже по мелочи.','Напиши мне комплимент в стихах — хотя бы четыре строки.'],['Что тебе во мне нравится больше всего внешне?','Пришли песню, которая лучше всего описывает твоё настроение прямо сейчас.'],['О чём ты думаешь перед сном?','Запиши голосовое с признанием голосом мультяшного героя.'],['Какая черта в себе тебя раздражает?','Пришли своё самое смешное селфи, сделанное прямо сейчас.'],['Кто из нас первым извиняется после ссоры, по-твоему?','Пришли скриншот главного экрана своего телефона.'],['Что ты хочешь сделать первым делом, когда мы встретимся?','Пришли фото вида из своего окна прямо сейчас.'],['Что бы ты сделал(а) первым, если бы проснулся(ась) у меня?','Запиши голосовое «доброе утро», которое я поставлю на будильник.'],['Какое моё сообщение ты перечитывал(а) больше всего?','Пришли скриншот самой старой нашей переписки, какую найдёшь.'],['Когда ты больше всего скучаешь по мне?','Запиши видео-кружок: проведи экскурсию по своей комнате.'],['Чего ты больше всего ждёшь от нашей следующей встречи?','Пришли фото в той одежде, в которой встретишь меня.'],['Какой звук или запах напоминает тебе обо мне?','Пришли голосовое, где читаешь любое стихотворение с выражением.']]},
+{id:'guess',name:'Угадай меня',color:'#d81b78',rule:'Тот, чей ход, пишет свой ответ, второй — догадку. Оба ответа откроются, когда напишете оба. Угадал ли, решает тот, кого угадывали.',solo:'Вопрос про того, чей ход. Второй называет догадку вслух, первый говорит правильный ответ. Угадал — очко угадавшему.',
+both:['Мой любимый фильм?','Что я первым делом закажу в кафе?','Чего я боюсь больше всего?','Моя любимая еда в детстве?','Во сколько я обычно засыпаю?','Каким было моё первое впечатление о тебе?','Куда я больше всего хочу поехать?','Мой любимый цвет?','Какую суперсилу я бы выбрал(а)?','Что меня моментально выводит из себя?','Как выглядит мой идеальный выходной?','Какое блюдо я терпеть не могу?','Кем я хотел(а) стать в детстве?','Сколько вкладок сейчас открыто у меня в браузере? Плюс-минус пять.','Какое приложение я открываю чаще всего?','Какая песня у меня сейчас на повторе?','Чай или кофе — и как именно я его пью?','Что я сделаю первым, если выиграю миллион?','Какое время года я люблю больше всего?','Мой самый частый смайлик в переписке?'],
+near:['Какое место на диване я всегда занимаю?','Что я сейчас хочу съесть?','Сколько минут я обычно собираюсь перед выходом из дома?','В какой позе я обычно засыпаю?','Что я сделаю первым делом, когда мы закончим играть?'],
+far:['Во что я сейчас одет(а)?','Какая погода сейчас у меня за окном?','Что я ел(а) сегодня на ужин?','Что сейчас лежит рядом со мной?','Сколько процентов заряда сейчас у моего телефона? Плюс-минус десять.']}];
+M.forEach(m=>{m.dn=m.both.concat(m.near);m.df=m.both.concat(m.far)});
+const SUB={
+none:'Выберите, как играете сегодня: вместе с одним телефоном или на расстоянии, каждый со своего.',
+together:'Один телефон на двоих: читайте вопросы вслух, а тайные ответы выбирайте по очереди, передавая телефон.',
+apart:'Каждый со своего телефона: один создаёт игру, второй подключается по коду из 6 цифр.'};
+const DEF={mode:'close',seed:4821,names:['Солнце','Котик'],score:[2,1],match:[3,4],turn:1,pos:{close:4,choose:4,never:0,tod:0,guess:0},npos:{close:0,choose:0,never:0,tod:0,guess:0},tod:null,fx:null,v:0};
+const NETK='pary-net';
+const R={ws:null,ready:false,code:'',token:'',mate:null,paired:false,manual:false,busy:'',err:'',errCode:'',kicked:false,down:false,tries:0,rt:0,last:0,codeIn:'',sig:''};
+let leaveArm=false;
+let S=null,A={k:'',t:'',p:null},snap=null,typing=false,lastSt='',lastMe='',clrArm=false;
+let SEC={k:'',step:'a',p:[null,null],tmp:null};
+const hist=[],ord={};
+let ME=null;try{const x=localStorage.getItem('pary-me');ME=x==='0'?0:x==='1'?1:null}catch(e){}
+let PLAY=null;try{const x=localStorage.getItem('pary-play');PLAY=x==='together'||x==='apart'?x:null}catch(e){}
+try{const n=JSON.parse(localStorage.getItem(NETK)||'null');if(n&&/^\d{6}$/.test(n.code)&&typeof n.token==='string'){R.code=n.code;R.token=n.token;if(n.pl===0||n.pl===1)ME=n.pl}}catch(e){}
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem('pary-log'))||[]}catch(e){}if(!Array.isArray(LOG))LOG=[];
+const orders=()=>M.forEach((m,i)=>[['f',m.df,0],['n',m.dn,7]].forEach(([x,d,salt])=>{let s=(S.seed*7919+i*104729+salt*15485863)%2147483647||1;const a=d.map((_,k)=>k);for(let k=a.length-1;k>0;k--){s=s*16807%2147483647;const j=s%(k+1);[a[k],a[j]]=[a[j],a[k]]}ord[m.id+x]=a}));
+const mode=()=>M.find(m=>m.id===S.mode)||M[0];
+const raw=i=>(S.names[i]||'').trim()||`Игрок ${i+1}`;
+const nm=i=>esc(raw(i));
+const ini=i=>esc((raw(i)[0]||String(i+1)).toUpperCase());
+const tog=()=>PLAY==='together';
+const deck=m=>tog()?m.dn:m.df;
+const P=()=>tog()?S.npos:S.pos;
+const cur=()=>{const m=mode(),d=deck(m),p=P()[m.id]||0;return p<d.length?d[ord[m.id+(tog()?'n':'f')][p]]:null};
+const ckey=()=>`${tog()?'n':'f'}.${S.mode}.${S.seed}.${P()[S.mode]||0}`;
+const secret=id=>tog()&&(id==='choose'||id==='never');
+const actor=()=>SEC.step==='b'||SEC.step==='cover'?1-S.turn:S.turn;
+const conn=()=>PLAY==='apart'&&!R.manual&&R.ready&&!!R.ws&&R.ws.readyState===1;
+const live=()=>PLAY==='apart'&&!R.manual;
+const myAns=()=>A.k===ckey()&&(A.t||A.p!==null)?A:null;
+const doneA=(m,x)=>!!x&&(m.id==='choose'||m.id==='never'?x.p!==null:!!x.t);
+const mateIdx=()=>ME!==null?1-ME:null;
+const myRaw=()=>ME===null?'Я':raw(ME);
+const mateRaw=()=>{const i=mateIdx();return i===null?'Партнёр':raw(i)};
+const colOf=i=>i===1?'var(--p2)':'var(--p1)';
+const mateAns=()=>{const a=R.mate&&R.mate.ans;return a&&a.k===ckey()&&(a.t||a.p!==null)?a:null};
+const pickLabel=(m,c,p)=>m.id==='never'?(p==='y'?'Было':p==='n'?'Не было':''):'';
+const hides=id=>id==='choose'||id==='never'||id==='guess';
+const iDone=id=>id==='choose'||id==='never'?A.p!==null:!!A.t;
+const save=()=>{try{localStorage.setItem('pary-v1',JSON.stringify(S))}catch(e){}};
+const refocus=sel=>{const el=document.querySelector(sel);if(!el)return false;try{el.focus({preventScroll:true})}catch(e){}return true};
+$('#tabs').innerHTML=M.map(m=>`<button class="tab" role="tab" data-m="${m.id}" style="--c:${m.color}"><i></i>${m.name}</button>`).join('');
+const backBtn=on=>`<button class="btn back" data-a="back" aria-label="Назад" title="Назад"${on?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+let TM={k:'',end:0,id:0,done:false};
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const tleft=()=>Math.max(0,Math.ceil((TM.end-Date.now())/1000));
+function tmrHtml(){
+  if(TM.k===ckey()&&TM.id)return `<div class="tmr"><span class="tmv" id="tmv" aria-live="off">${fmt(tleft())}</span><button type="button" data-tm="0">Стоп</button></div>`;
+  return `<div class="tmr">${TM.k===ckey()&&TM.done?'<span class="tmv">Время!</span>':'<span class="tml">Таймер</span>'}<button type="button" data-tm="30">30 сек</button><button type="button" data-tm="60">1 мин</button></div>`;
+}
+function stopTm(){if(TM.id)clearInterval(TM.id);TM.id=0}
+function startTm(sec){
+  stopTm();TM={k:ckey(),end:Date.now()+sec*1000,id:0,done:false};
+  if(sec>0)TM.id=setInterval(()=>{if(TM.k!==ckey()){stopTm();return}const l=tleft(),el=document.getElementById('tmv');if(el)el.textContent=fmt(l);if(l<=0){stopTm();TM.done=true;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}render(false)}},250);
+  render(false);
+}
+const QUIP={
+never2:['Было у обоих! Рассказывайте по очереди, кто первый?','Вы два сапога пара. Выкладывайте подробности!','Оба виновны! Чья история смешнее?','Ну вы даёте! Теперь обе истории, пожалуйста.','Классика вашей пары. Рассказывайте!'],
+never1:['{n}, рассказывай историю! {o} ждёт подробностей.','Попался(ась), {n}! Без истории не отпустим.','{n}, признавайся: как это было?','{o} — святой человек. А вот {n}… рассказывай!','{n} признаётся! {o}, можно задавать вопросы.'],
+never0:['Ни у кого не было. Какие вы правильные!','Чистые как стёклышко. Идём дальше!','Оба невиновны. Пока что…','Никто не признался. Или кто-то скрывает?','Ноль из двух. Следующая карточка вас раскусит!'],
+same:['Совпало! Вы на одной волне.','Одинаково! Может, вы один человек?','Совпадение? Не думаем.','Единогласно! Так и запишем.','Мысли сходятся. Это любовь.'],
+diff:['Выбрали разное. Расскажите, почему!','Противоположности притягиваются. Объясняйтесь!','Разные вкусы, зато не скучно. Почему так?','Спор назревает! Кто кого переубедит?','Разошлись во мнениях. Обсудите!'],
+close:['Оба ответили! Можно задать один уточняющий вопрос.','Вот это откровенность. Засчитано!','Кажется, вы стали чуть ближе. Дальше?','Тёплые ответы. Они сохранились в «Ваших ответах».','Красиво сказано. Следующий вопрос будет ещё интереснее!'],
+judge:['Момент истины! {n}, угадано или мимо?','Барабанная дробь… {n}, решай!','{n}, судья сегодня ты. Угадано?','Ну-ка, {n}, насколько близко?','Сверяем ответы. {n}, вердикт за тобой!']};
+const FX={
+done:['{n} справился(ась)! Очко за смелость.','Браво, {n}! Аплодисменты из зала.','{n} не испугался(ась). Очко в копилку!','Вот это да, {n}! Такое не забудешь.','{n} получает очко. Кто следующий смельчак?'],
+skip:['{n} струсил(а)? Ничего, в следующий раз!','Пропуск засчитан. Очко уплыло…','{n} решил(а) сохранить тайну. Пока что.','Без очка, но с интригой. Дальше!','Хм, {n} увильнул(а). Мы всё запомнили.'],
+nope:['{o} не засчитал(а). Строгий, но справедливый судья.','{n}, не прокатило! Попробуй в следующий раз.','Очко не засчитано. {o} ждал(а) большего!','{o} говорит «нет». Суд окончен.','Почти, {n}! Но {o} неумолим(а).'],
+hit:['{n} угадал(а)! Вы читаете мысли друг друга.','{n} получает очко. Телепатия работает!','Бинго! {n} явно внимательно слушал(а).','{o}, ты открытая книга! {n} угадал(а).','Идеальное попадание. {n}, так держать!'],
+miss:['Мимо! {o}, ты полон(на) сюрпризов.','{n}, не угадал(а). Придётся узнавать получше!','Промах! Вот и повод поговорить об этом.','Не угадано. {o} остаётся загадкой.','{n}, холодно! Совсем холодно.']};
+const FXE=['done','skip','nope','hit','miss'];
+const fill=(q,n,o)=>q.replace(/\{n\}/g,n).replace(/\{o\}/g,o);
+const quip=(k,n,o)=>{const pool=QUIP[k],h=[...ckey()].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);return fill(pool[h%pool.length],n||'',o||'')};
+function fxHtml(){const f=S.fx;if(!f||!FXE.includes(f.e))return '';const pool=FX[f.e];return `<p class="fx" style="--pc:${colOf(f.p)}">${fill(pool[f.i%pool.length],nm(f.p),nm(1-f.p))}</p>`}
+function neverReveal(pk){
+  const ys=[0,1].filter(j=>pk[j]==='y'),q=ys.length===1?quip('never1',nm(ys[0]),nm(1-ys[0])):quip(ys.length?'never2':'never0');
+  return `<div class="rv">${[0,1].map(j=>`<p style="--pc:${colOf(j)}"><span>${nm(j)}</span><span>${pk[j]==='y'?'Было':'Не было'}</span></p>`).join('')}</div><p class="verdict">${q}</p>`;
+}
+function secBody(m,c){
+  const st=SEC.step,a=actor(),o=1-a,ch=m.id==='choose';
+  if(st==='cover')return `<div class="cover"><div class="av" style="--pc:${colOf(a)}">${ini(a)}</div><p class="q">Теперь ${ch?'выбирает':'отвечает'} ${nm(a)}</p><p class="pre">${nm(o)} уже ${ch?'выбрал(а)':'ответил(а)'}. Передайте телефон и не подглядывайте.</p></div>`;
+  if(st==='ready')return `<div class="cover"><div class="duo"><div class="av" style="--pc:var(--p1)">${ini(0)}</div><div class="av" style="--pc:var(--p2)">${ini(1)}</div></div><p class="q">Оба ${ch?'выбрали':'ответили'}!</p><p class="pre">Положите телефон так, чтобы видели оба, и откройте результат.</p></div>`;
+  if(st==='show'){
+    if(ch){
+      const tile=i=>{const tg=[0,1].filter(j=>SEC.p[j]===i).map(j=>`<span style="--pc:${colOf(j)}">${nm(j)}</span>`).join('');return `<div class="opt ro">${esc(c[i])}${tg?`<span class="tags">${tg}</span>`:''}</div>`};
+      return `<p class="pre">Что выберешь?</p><div class="or">${tile(0)}<span class="ili">или</span>${tile(1)}</div><p class="verdict">${quip(SEC.p[0]===SEC.p[1]?'same':'diff')}</p>`;
+    }
+    return `<p class="pre">Я никогда не…</p><p class="q">${esc(c)}</p>`+neverReveal(SEC.p);
+  }
+  const head=`<p class="turnrow"><span class="who" style="--pc:${colOf(a)}">${ch?'Выбирает':'Отвечает'} ${nm(a)}</span><span class="peek">${nm(o)}, не подглядывай</span></p>`;
+  if(ch){const tile=i=>`<button class="opt" data-sp="${i}" aria-pressed="${SEC.tmp===i}">${esc(c[i])}</button>`;return head+`<div class="or">${tile(0)}<span class="ili">или</span>${tile(1)}</div>`}
+  return head+`<p class="pre">Я никогда не…</p><p class="q">${esc(c)}</p><div class="yn">${['y','n'].map(v=>`<button type="button" data-sp="${v}" aria-pressed="${SEC.tmp===v}">${v==='y'?'Было':'Не было'}</button>`).join('')}</div>`;
+}
+function body(m,c,t){
+  if(secret(m.id))return secBody(m,c);
+  if(m.id==='close'||m.id==='guess'){
+    let x=`<p class="q">${esc(c)}</p>`;
+    if(live()&&doneA(m,myAns())&&doneA(m,mateAns()))x+=`<p class="verdict">${m.id==='close'?quip('close'):quip('judge',nm(t))}</p>`;
+    return x;
+  }
+  if(m.id==='never'){
+    let x=`<p class="pre">Я никогда не…</p><p class="q">${esc(c)}</p>`;
+    const my=myAns(),ma=mateAns();
+    if(live()&&ME!==null&&doneA(m,my)&&doneA(m,ma)){const pk=[];pk[ME]=my.p;pk[1-ME]=ma.p;x+=neverReveal(pk)}
+    return x;
+  }
+  if(m.id==='choose'){
+    const ma=mateAns(),show=ma&&A.p!==null,mi=mateIdx(),lk=live()&&show&&ma.p!==null?' disabled':'';
+    const tile=i=>{const tg=[];if(A.p===i)tg.push(`<span style="--pc:${colOf(ME)}">${ME===null?'вы':nm(ME)+', вы'}</span>`);if(show&&ma.p===i)tg.push(`<span style="--pc:${colOf(mi)}">${esc(mateRaw())}</span>`);
+      return `<button class="opt" data-pick="${i}" aria-pressed="${A.p===i}"${lk}>${esc(c[i])}${tg.length?`<span class="tags">${tg.join('')}</span>`:''}</button>`};
+    return `<p class="pre">Что выберешь?</p><div class="or">${tile(0)}<span class="ili">или</span>${tile(1)}</div>`+(lk?`<p class="verdict">${quip(A.p===ma.p?'same':'diff')}</p>`:'');
+  }
+  const ch=S.tod,lock=live()&&ME!==t?' disabled':'';
+  return `<div class="pick"><button data-t="t" aria-pressed="${ch==='t'}"${lock}>Правда</button><button data-t="d" aria-pressed="${ch==='d'}"${lock}>Действие</button></div>`+(ch?`<p class="q">${esc(c[ch==='t'?0:1])}</p>`:`<p class="pre">${lock?`${nm(t)} выбирает: правда или действие`:`${nm(t)}, выбирай: правда или действие?`}</p>`)+(ch==='d'&&tog()?tmrHtml():'');
+}
+function foot(m,t){
+  const o=1-t;
+  if(m.id==='close')return `<span>Первым отвечает <b>${nm(t)}</b></span><span>потом ${nm(o)}</span>`;
+  if(m.id==='choose'){let a=S.match[0],b=S.match[1];if(tog()&&SEC.k===ckey()&&SEC.step==='show'){b++;if(SEC.p[0]===SEC.p[1])a++}return `<span>Выбирают оба</span><span>Совпадений: <b>${a}</b> из ${b}</span>`}
+  if(m.id==='never')return `<span>Ход: <b>${nm(t)}</b></span><span>отвечают оба</span>`;
+  if(m.id==='tod')return `<span>Ход: <b>${nm(t)}</b></span><span>${live()?`очко засчитывает ${nm(o)}`:'+1 очко за выполненное'}</span>`;
+  return `<span>Загадывает <b>${nm(t)}</b></span><span>угадывает <b>${nm(o)}</b></span>`;
+}
+function lines(m,c){
+  const out=[],ln=(col,who,txt,cls)=>`<p class="ln${cls?' '+cls:''}" style="--pc:${col}"><i></i><span>${who?`<b>${who}:</b> `:''}${txt}</span></p>`;
+  const mineHas=A.k===ckey()&&(A.t||A.p!==null);
+  const nl=m.id==='never'&&live();
+  if(mineHas&&(A.t||(m.id==='never'&&!nl))){const tx=[nl?'':pickLabel(m,c,A.p),A.t].filter(Boolean).join('. ');out.push(ln(colOf(ME),ME===null?'Вы':esc(myRaw())+' (вы)',esc(tx)))}
+  if(conn()){
+    const ma=mateAns(),mc=colOf(mateIdx());
+    if(ma){
+      if(hides(m.id)&&!iDone(m.id))out.push(ln(mc,'',`${esc(mateRaw())} уже ${m.id==='choose'?'выбрал(а)':'ответил(а)'} — ответ откроется после твоего`,'dim'));
+      else{const tx=[nl?'':pickLabel(m,c,ma.p),ma.t].filter(Boolean).join('. ');if(tx)out.push(ln(mc,esc(mateRaw()),esc(tx)))}
+    }else if(R.mate&&R.mate.ty)out.push(ln(mc,'',`${esc(mateRaw())} пишет…`,'dim'));
+  }
+  return out.join('');
+}
+function ph(m,t){
+  const mine=ME===null||ME===t;
+  if(m.id==='close')return 'Твой ответ…';
+  if(m.id==='choose')return 'Почему именно это? Можно не писать';
+  if(m.id==='never')return 'Если было — расскажи историю';
+  if(m.id==='tod')return !mine?'Твоя реакция…':S.tod==='t'?'Твоя правда…':S.tod==='d'?'Как прошло? Фото и голосовые — в мессенджер':'Сначала выбери: правда или действие';
+  return mine?'Твой ответ — партнёр увидит его после своей догадки':'Твоя догадка…';
+}
+const ERRT={nf:c=>`Игры с кодом ${fmtCode(c)} нет. Проверьте цифры или попросите партнёра создать новую игру.`,full:c=>`В игре ${fmtCode(c)} уже двое.`,bad:()=>'Нужен код из 6 цифр.',rate:()=>'Слишком много попыток. Подождите минуту и попробуйте снова.',busy:()=>'Сервер не смог создать игру. Попробуйте ещё раз.',gone:()=>'Эта игра закончилась. Создайте новую или подключитесь по коду партнёра.'};
+function lobbyBody(){
+  const err=R.err&&ERRT[R.err]?`<p class="err" role="alert">${esc(ERRT[R.err](R.errCode))}</p>`:'',down=R.down?'<p class="pre tech">Нет связи с сервером. Проверьте интернет — пробуем снова…</p>':'';
+  if(R.kicked)return '<div class="cover"><p class="q">Игра открыта в другом месте</p><p class="pre">Эта же игра открыта в другой вкладке или на другом устройстве. Чтобы играть здесь, нажмите «Играть здесь».</p></div>';
+  if(!R.code){
+    if(R.busy)return `<div class="cover"><p class="q">${R.busy==='create'?'Создаём игру…':`Подключаемся к игре ${fmtCode(R.codeIn)}…`}</p>${down}</div>`;
+    return `<p class="q">Играем на расстоянии</p><p class="pre">Один создаёт игру и получает код из 6 цифр. Второй вводит этот код у себя.</p><button class="send big" data-a="create">Создать игру</button><p class="ili">или</p><form class="joinf" id="joinf" novalidate><label class="sr" for="codein">Код игры из 6 цифр</label><input id="codein" inputmode="numeric" autocomplete="off" enterkeyhint="go" maxlength="7" placeholder="Код из 6 цифр"><button class="send" type="submit">Подключиться</button></form>${err}${down}`;
+  }
+  if(!R.ready)return `<div class="cover"><p class="q">Подключаемся к игре ${fmtCode(R.code)}…</p>${down}</div>`;
+  const back=!!R.mate;
+  return `<div class="cover"><div class="duo"><div class="av" style="--pc:${colOf(ME)}">${ini(ME)}</div><div class="av ghost">?</div></div><p class="q">${back?`${esc(mateRaw())} сейчас не в игре`:'Ждём партнёра'}</p><p class="pre">${back?'Когда вернётся (просто откроет сайт снова), продолжите с той же карточки.':'Скажите партнёру этот код. Пусть откроет сайт, выберет «На расстоянии» и введёт код. Или отправьте ссылку — код подставится сам.'}</p><p class="bigcode">${fmtCode(R.code)}</p><p class="linkt">${esc(gameLink(R.code))}</p>${down}</div>`;
+}
+function lobbyCtl(){
+  if(R.kicked)return '<button class="btn pri" data-a="here">Играть здесь</button>';
+  const man=R.down?'<button class="btn" data-a="manual">Играть через мессенджер</button>':'';
+  if(!R.code)return R.busy?'<button class="btn" data-a="cancel">Отмена</button>'+man:man;
+  if(!R.ready)return man;
+  return '<button class="btn" data-a="copylink">Скопировать ссылку</button><button class="btn pri" data-a="copycode">Скопировать код</button>';
+}
+function allowed(a){
+  if(a==='again'||a==='new'||a==='shuffle')return true;
+  if(!R.paired||a==='back')return false;
+  const m=mode(),c=cur();if(!c)return false;
+  if(m.id==='tod'){if(a==='done')return ME!==S.turn&&!!S.tod;if(a==='next')return ME===S.turn||!!S.tod;return false}
+  if(!(doneA(m,myAns())&&doneA(m,mateAns())))return false;
+  if(m.id==='guess')return ME===S.turn&&(a==='next'||a==='hit');
+  return a==='next';
+}
+function actions(m,c){
+  const b=backBtn(hist.length>0);
+  if(live()){
+    const wait=x=>`<button class="btn pri" disabled>${x}</button>`;
+    if(!c)return '<button class="btn pri" data-a="again">Сначала</button>';
+    const mn=esc(mateRaw()),mine=doneA(m,myAns()),theirs=doneA(m,mateAns());
+    if(m.id==='tod'){
+      if(ME===S.turn)return '<button class="btn" data-a="next">Пропустить</button>'+wait(S.tod?`Очко засчитает ${mn}`:'Выбери правду или действие');
+      return S.tod?'<button class="btn" data-a="next">Не засчитано</button><button class="btn pri" data-a="done">Засчитать, +1</button>':wait(`${mn} выбирает`);
+    }
+    if(!mine)return wait(m.id==='choose'?'Сначала выбери вариант':m.id==='never'?'Сначала ответь: было или нет':'Сначала отправь ответ');
+    if(!theirs)return wait(`Ждём ответ: ${mn}`);
+    if(m.id==='guess')return ME===S.turn?'<button class="btn" data-a="next">Мимо</button><button class="btn pri" data-a="hit">Угадал(а), +1</button>':wait(`${mn} проверяет догадку`);
+    return '<button class="btn pri" data-a="next">Следующая</button>';
+  }
+  if(!c)return b+'<button class="btn pri" data-a="again">Сначала</button>';
+  if(secret(m.id)){
+    const st=SEC.step;
+    if(st==='a'||st==='b')return b+`<button class="btn" data-a="next">Пропустить</button><button class="btn pri" data-a="secok"${SEC.tmp===null?' disabled':''}>Готово</button>`;
+    if(st==='cover')return b+`<button class="btn pri" data-a="secgo">Я ${nm(actor())}, показывай</button>`;
+    if(st==='ready')return b+'<button class="btn pri" data-a="secshow">Показать результат</button>';
+    return b+'<button class="btn pri" data-a="next">Следующая</button>';
+  }
+  if(m.id==='choose')return conn()&&R.paired?b+'<button class="btn pri" data-a="next">Следующая</button>':b+'<button class="btn" data-a="nomatch">Разное</button><button class="btn pri" data-a="match">Совпало</button>';
+  if(m.id==='tod')return b+`<button class="btn" data-a="next">Пропустить</button><button class="btn pri" data-a="done"${S.tod?'':' disabled'}>Сделано, +1</button>`;
+  if(m.id==='guess')return b+'<button class="btn" data-a="next">Мимо</button><button class="btn pri" data-a="hit">Угадал(а), +1</button>';
+  return b+'<button class="btn pri" data-a="next">Следующая</button>';
+}
+function cardText(withMine){
+  const m=mode(),c=cur();if(!c)return '';
+  let q;
+  if(m.id==='choose')q=`Что выберешь: ${c[0].toLowerCase()} или ${c[1].toLowerCase()}?`;
+  else if(m.id==='never')q=`Я никогда не ${c}.`;
+  else if(m.id==='tod')q=S.tod?`${S.tod==='t'?'Правда':'Действие'}: ${c[S.tod==='t'?0:1]}`:`Правда или действие?\nПравда: ${c[0]}\nДействие: ${c[1]}`;
+  else if(m.id==='guess')q=`Угадай: ${c}`;
+  else q=c;
+  if(!withMine)return q;
+  let out=`«${m.name}», карточка ${(P()[m.id]||0)+1}\n${q}`;
+  if(A.k===ckey()){if(m.id==='choose'&&A.p!==null)out+=`\nЯ выбираю: ${c[A.p].toLowerCase()}`;if(m.id==='never'&&A.p)out+=`\nМой ответ: ${A.p==='y'?'было':'не было'}`;if(A.t)out+=`\n${m.id==='never'?'История':'Мой ответ'}: ${A.t}`}
+  return out;
+}
+function makeSnap(m,c,k){
+  const a=[],ma=mateAns();
+  const tx=(x)=>[m.id==='choose'&&x.p!==null?c[x.p]:pickLabel(m,c,x.p),x.t].filter(Boolean).join('. ');
+  if(A.k===k&&(A.t||A.p!==null))a.push({n:myRaw(),t:tx(A)});
+  if(ma)a.push({n:mateRaw(),t:tx(ma)});
+  return {k,q:cardText(false),a,has:a.length>0};
+}
+function addLog(sn){LOG.unshift({q:sn.q,a:sn.a});if(LOG.length>100)LOG.length=100;try{localStorage.setItem('pary-log',JSON.stringify(LOG))}catch(e){}renderLog()}
+function renderLog(){
+  $('#logsec').hidden=!LOG.length||PLAY!=='apart';
+  $('#log').innerHTML=LOG.slice(0,40).map(e=>`<li><p class="lq">${esc(e.q)}</p>${(e.a||[]).map(x=>`<p><b>${esc(x.n)}:</b> ${esc(x.t)}</p>`).join('')}</li>`).join('');
+}
+function applyPlay(){
+  document.body.dataset.play=PLAY||'';
+  $('#start').hidden=!!PLAY;$('#stage').hidden=!PLAY;$('#tabs').hidden=!PLAY;$('#playsw').hidden=!PLAY;$('#lowband').hidden=!PLAY;
+  document.querySelectorAll('#playsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.setplay===PLAY));
+  $('#sub').textContent=SUB[PLAY||'none'];
+}
+function render(anim){
+  const m=mode(),c=cur(),t=S.turn,n=deck(m).length,p=P()[m.id]||0,k=ckey();
+  if(snap&&snap.k!==k&&snap.has)addLog(snap);
+  if(A.k!==k){A={k,t:'',p:null};typing=false;$('#txt').value=''}
+  if(SEC.k!==k)SEC={k,step:'a',p:[null,null],tmp:null};
+  if(TM.k!==k)stopTm();
+  applyPlay();
+  document.querySelector('.top').style.setProperty('--m',m.color);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m.id));
+  const on=c&&secret(m.id)?actor():t,lob=live()&&!R.paired;
+  [0,1].forEach(i=>{
+    const j=i+1,gh=lob&&ME!==null&&i!==ME;$('#c'+j).classList.toggle('on',!lob&&i===on);$('#c'+j).classList.toggle('wait',gh);
+    $('#a'+j).innerHTML=(gh?'?':ini(i))+(ME===i&&PLAY==='apart'?'<span class="you">вы</span>':'');
+    $('#s'+j).textContent=S.score[i];$('#l'+j).textContent=pl(S.score[i],['очко','очка','очков']);
+    const inp=$('#n'+j);inp.readOnly=PLAY==='apart'&&ME!==null&&i!==ME;if(document.activeElement!==inp)inp.value=S.names[i];
+  });
+  if(lob){
+    $('#ctop').innerHTML=`${icon(m.id)}<span>${m.name}</span><span class="cnt">ждём партнёра</span>`;
+    const cb=$('#cbody'),h=lobbyBody();
+    if(cb.dataset.h!==h){const f=document.activeElement&&document.activeElement.id==='codein';cb.innerHTML=h;cb.dataset.h=h;const ci=$('#codein');if(ci){ci.value=R.codeIn.length>3?R.codeIn.slice(0,3)+' '+R.codeIn.slice(3):R.codeIn;if(f)try{ci.focus({preventScroll:true})}catch(e){}}}
+    $('#cfoot').hidden=true;$('#ans').hidden=true;
+    $('#ctl').innerHTML=lobbyCtl();$('#rule').textContent=m.rule;
+    save();draw();setSync();pub();return;
+  }
+  $('#ctop').innerHTML=`${icon(m.id)}<span>${m.name}</span><span class="cnt">${Math.min(p+1,n)} из ${n}</span>`;
+  $('#cbody').dataset.h='';$('#cbody').innerHTML=c?fxHtml()+body(m,c,t):'<p class="q">Колода пройдена!</p><p class="pre">Нажмите «Сначала», чтобы пройти её ещё раз, или выберите другую игру вверху.</p>';
+  $('#cfoot').hidden=!c;$('#cfoot').innerHTML=c?foot(m,t):'';
+  $('#ans').hidden=!c||tog();
+  if(c&&!tog()){
+    const ask=conn()&&ME===null;
+    const lockA=live()&&hides(m.id)&&doneA(m,myAns())&&doneA(m,mateAns());
+    $('#yn').hidden=m.id!=='never'||ask||lockA;
+    document.querySelectorAll('#yn button').forEach(b=>{b.setAttribute('aria-pressed',A.p===b.dataset.pick);b.disabled=lockA});
+    $('#lines').innerHTML=lines(m,c);
+    $('#whoami').hidden=!ask;
+    if(ask)$('#whoami').innerHTML=`<span>Кто вы на этом устройстве?</span><button type="button" data-me="0">${nm(0)}</button><button type="button" data-me="1">${nm(1)}</button>`;
+    $('#draft').hidden=ask||(lockA&&m.id==='guess');
+    $('#txt').placeholder=ph(m,t);
+    $('#send').textContent=conn()?'Отправить':'Скопировать для чата';
+  }
+  $('#ctl').innerHTML=actions(m,c);
+  $('#rule').textContent=tog()?m.solo:m.rule;
+  const card=$('#card');
+  if(anim){card.classList.remove('sw');void card.offsetWidth;card.classList.add('sw')}
+  snap=c?makeSnap(m,c,k):{k,has:false};
+  save();draw();setSync();pub();
+}
+const commit=anim=>{S.v=(S.v||0)+1;render(anim)};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()};
+const resetPos=()=>[S.pos,S.npos].forEach(o=>Object.keys(o).forEach(k=>o[k]=0));
+async function copyText(txt,btn,label){
+  if(!txt)return;let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
+  }
+  btn.textContent=ok?'Скопировано':'Не вышло, выделите текст вручную';
+  setTimeout(()=>{btn.textContent=label},1800);
+}
+function setMe(i){ME=i;try{if(i===null)localStorage.removeItem('pary-me');else localStorage.setItem('pary-me',String(i))}catch(e){}render(false)}
+const fmtCode=c=>c?c.slice(0,3)+' '+c.slice(3):'';
+const gameLink=c=>location.origin+'/'+c;
+const wantNet=()=>PLAY==='apart'&&!R.manual&&!R.kicked;
+const saveNet=()=>{try{if(R.code&&R.token)localStorage.setItem(NETK,JSON.stringify({code:R.code,token:R.token,pl:ME}));else localStorage.removeItem(NETK)}catch(e){}};
+function wsSend(o){if(R.ws&&R.ws.readyState===1){try{R.ws.send(JSON.stringify(o));return true}catch(e){}}return false}
+function connect(){
+  if(R.ws||!wantNet())return;
+  clearTimeout(R.rt);R.rt=0;
+  let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){retry();return}
+  R.ws=ws;
+  ws.onopen=()=>{
+    if(R.ws!==ws)return;
+    R.tries=0;R.down=false;R.last=Date.now();
+    if(R.code&&R.token)wsSend({t:'resume',code:R.code,token:R.token});
+    else if(R.busy==='create')wsSend({t:'create',st:S});
+    else if(R.busy==='join')wsSend({t:'join',code:R.codeIn});
+    soft(false);
+  };
+  ws.onmessage=e=>{if(R.ws!==ws)return;R.last=Date.now();let m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&typeof m==='object')onNet(m)};
+  ws.onclose=()=>{if(R.ws!==ws)return;R.ws=null;R.ready=false;R.paired=false;lastSt='';lastMe='';if(wantNet())retry();soft(false)};
+  ws.onerror=()=>{};
+}
+function retry(){R.tries++;if(R.tries>=2)R.down=true;clearTimeout(R.rt);R.rt=setTimeout(()=>{R.rt=0;connect()},Math.min(10000,700*2**Math.min(R.tries,4)));soft(false)}
+function disconnect(){clearTimeout(R.rt);R.rt=0;const ws=R.ws;R.ws=null;R.ready=false;R.paired=false;lastSt='';lastMe='';if(ws){ws.onclose=null;try{ws.close()}catch(e){}}}
+function drop(){disconnect();if(wantNet())retry()}
+function adopt(st){
+  const ns=norm(st);
+  if(JSON.stringify(ns)===JSON.stringify(S)){lastSt=JSON.stringify(S);return false}
+  const an=ns.mode!==S.mode||ns.pos[ns.mode]!==S.pos[S.mode];
+  if(key(ns)!==key(S))push();
+  S=ns;orders();lastSt=JSON.stringify(S);
+  return an;
+}
+function setMate(mt){
+  if(!mt||typeof mt!=='object'){R.mate=null;R.paired=false;return}
+  R.mate={online:mt.online===true,ans:sanA(mt.ans),ty:mt.ty===true};
+  R.paired=R.ready&&R.mate.online;
+}
+function onNet(m){
+  if(m.t==='hb'||m.t==='left')return;
+  if(m.t==='joined'){
+    if(typeof m.code!=='string'||!/^\d{6}$/.test(m.code)||typeof m.token!=='string'||(m.pl!==0&&m.pl!==1))return;
+    const before=S.v||0;
+    R.code=m.code;R.token=m.token;ME=m.pl;R.ready=true;R.busy='';R.err='';R.kicked=false;R.down=false;
+    try{localStorage.setItem('pary-me',String(ME))}catch(e){}
+    saveNet();
+    let anim=true;lastSt='';lastMe='';
+    const rs=m.st&&typeof m.st==='object'?m.st:null;
+    if(rs){const rv=parseInt(rs.v,10)||0;if(m.kind==='join'||rv>=before){anim=adopt(rs)||m.kind!=='resume';if(m.kind==='join'){S.v=rv;lastSt=JSON.stringify(S)}}}
+    const k=ckey(),mine=sanA(m.mine);
+    if(mine&&mine.k===k&&(mine.t||mine.p!==null)&&!(A.k===k&&(A.t||A.p!==null)))A=mine;
+    setMate(m.mate);
+    if(/\d{6}/.test(location.pathname+location.search+location.hash))try{history.replaceState(null,'','/')}catch(e){}
+    R.sig='';soft(anim);
+    return;
+  }
+  if(m.t==='mate'){setMate(m.mate);soft(false);return}
+  if(m.t==='st'){const st=m.st;if(st&&typeof st==='object'&&(parseInt(st.v,10)||0)>=(S.v||0))soft(adopt(st));return}
+  if(m.t==='kicked'){R.kicked=true;disconnect();R.sig='';soft(false);return}
+  if(m.t==='err'){
+    const e=String(m.e||'');
+    if(e==='gone'){const had=!!R.code;R.code='';R.token='';R.ready=false;R.mate=null;R.paired=false;ME=null;saveNet();R.err=had?'gone':'';R.busy=''}
+    else{R.busy='';R.err=['nf','full','bad','rate','busy'].includes(e)?e:'busy';R.errCode=typeof m.code==='string'&&/^\d{6}$/.test(m.code)?m.code:R.codeIn}
+    R.sig='';soft(false);
+  }
+}
+function netCreate(){
+  if(R.busy)return;
+  R.err='';R.busy='create';ME=null;
+  if(R.ws&&R.ws.readyState===1)wsSend({t:'create',st:S});else connect();
+  render(false);
+}
+function netJoin(){
+  if(R.busy)return;
+  const c=(R.codeIn||'').replace(/\D/g,'');
+  if(c.length!==6){R.err='bad';R.errCode='';render(false);refocus('#codein');return}
+  R.codeIn=c;R.err='';R.busy='join';
+  if(R.ws&&R.ws.readyState===1)wsSend({t:'join',code:c});else connect();
+  render(false);
+}
+function leave(){
+  wsSend({t:'leave'});
+  R.code='';R.token='';ME=null;R.mate=null;R.paired=false;R.ready=false;R.err='';R.busy='';R.codeIn='';saveNet();
+  lastSt='';lastMe='';R.sig='';
+  if(R.ws&&R.ws.readyState===1){}else{disconnect();connect()}
+  render(true);
+}
+function setPlay(v){
+  if((v!=='together'&&v!=='apart')||v===PLAY)return;
+  PLAY=v;try{localStorage.setItem('pary-play',v)}catch(e){}
+  if(v==='apart'){if(!R.code)ME=null;R.kicked=false;connect()}else disconnect();
+  renderLog();render(true);
+}
+function act(a,el){
+  if(a==='copy'){copyText(cardText(false),el,'Скопировать карточку');return}
+  if(a==='copylog'){copyText(LOG.slice().reverse().map(e=>e.q+'\n'+(e.a||[]).map(x=>`${x.n}: ${x.t}`).join('\n')).join('\n\n'),el,'Скопировать всё');return}
+  if(a==='clearlog'){if(!clrArm){clrArm=true;el.textContent='Точно очистить?';setTimeout(()=>{clrArm=false;el.textContent='Очистить'},3000);return}clrArm=false;el.textContent='Очистить';LOG=[];try{localStorage.removeItem('pary-log')}catch(e){}renderLog();return}
+  if(a==='create'){netCreate();return}
+  if(a==='copycode'){copyText(R.code,el,'Скопировать код');return}
+  if(a==='copylink'){copyText(gameLink(R.code),el,'Скопировать ссылку');return}
+  if(a==='cancel'){R.busy='';R.err='';render(false);return}
+  if(a==='here'){R.kicked=false;R.tries=0;connect();render(false);return}
+  if(a==='manual'){R.manual=true;disconnect();render(true);return}
+  if(a==='relive'){R.manual=false;R.tries=0;connect();render(true);return}
+  if(a==='leave'){
+    if(R.paired&&!leaveArm){leaveArm=true;el.textContent='точно выйти?';setTimeout(()=>{leaveArm=false;el.textContent='выйти из игры'},3000);return}
+    leaveArm=false;$('#leavebtn').textContent='выйти из игры';leave();return;
+  }
+  if(live()&&!allowed(a))return;
+  if(a==='back'){if(hist.length){const v=S.v||0;S=norm(JSON.parse(hist.pop()));S.v=v+1;orders();render(true)}return}
+  if(a==='secok'){if(SEC.tmp===null)return;SEC.p[actor()]=SEC.tmp;SEC.tmp=null;SEC.step=SEC.step==='a'?'cover':'ready';render(true);return}
+  if(a==='secgo'){SEC.step='b';render(true);return}
+  if(a==='secshow'){SEC.step='show';render(true);return}
+  push();S.fx=null;
+  if(a==='again'){P()[S.mode]=0;S.tod=null;commit(true);return}
+  if(a==='new'){S.score=[0,0];S.match=[0,0];S.turn=0;S.tod=null;resetPos();commit(true);return}
+  if(a==='shuffle'){S.seed=S.seed*48271%2147483647||1;S.tod=null;resetPos();orders();commit(true);return}
+  if(a==='next'&&S.mode==='choose'){
+    if(tog()){if(SEC.k===ckey()&&SEC.step==='show'){S.match[1]++;if(SEC.p[0]===SEC.p[1])S.match[0]++}}
+    else{const ma=mateAns();if(A.p!==null&&ma&&ma.p!==null){S.match[1]++;if(A.p===ma.p)S.match[0]++}}
+  }
+  if(a==='match'){S.match[0]++;S.match[1]++}
+  if(a==='nomatch')S.match[1]++;
+  if(a==='done')S.score[S.turn]++;
+  if(a==='hit')S.score[1-S.turn]++;
+  {const t0=S.turn;let f=null;
+   if(S.mode==='tod'){if(a==='done')f={e:'done',p:t0};else if(a==='next')f={e:live()&&ME!==t0?'nope':'skip',p:t0}}
+   if(S.mode==='guess'){if(a==='hit')f={e:'hit',p:1-t0};else if(a==='next')f={e:'miss',p:1-t0}}
+   if(f){f.i=Math.floor(Math.random()*5);S.fx=f}}
+  P()[S.mode]=(P()[S.mode]||0)+1;S.turn=1-S.turn;S.tod=null;commit(true);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]');if(a&&!a.disabled){const f=document.activeElement===a&&!!a.closest('#ctl');act(a.dataset.a,a);if(f&&!refocus('#ctl .pri:not(:disabled)'))refocus('#cbody button');return}
+  const sw=e.target.closest('[data-setplay]');if(sw){setPlay(sw.dataset.setplay);return}
+  const tb=e.target.closest('[data-m]');if(tb&&tb.dataset.m!==S.mode){push();S.mode=tb.dataset.m;S.tod=null;S.fx=null;commit(true);return}
+  const tm=e.target.closest('[data-tm]');if(tm){const v=tm.dataset.tm,f=document.activeElement===tm;startTm(parseInt(v,10)||0);if(f&&!refocus(`#cbody [data-tm="${v}"]`))refocus('#cbody [data-tm]');return}
+  const pk=e.target.closest('[data-t]');if(pk){if(pk.disabled||(live()&&ME!==S.turn))return;S.tod=pk.dataset.t;commit(false);return}
+  const me=e.target.closest('[data-me]');if(me){setMe(me.dataset.me==='1'?1:0);return}
+  const sp=e.target.closest('[data-sp]');if(sp){const v=sp.dataset.sp,f=document.activeElement===sp;SEC.tmp=v==='0'?0:v==='1'?1:v;render(false);if(f)refocus(`#cbody [data-sp="${v}"]`);return}
+  const pc=e.target.closest('[data-pick]');if(pc&&!pc.disabled){const v=pc.dataset.pick;A={k:ckey(),t:A.k===ckey()?A.t:'',p:v==='0'?0:v==='1'?1:v};render(false)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id!=='codein')return;
+  const d=e.target.value.replace(/\D/g,'').slice(0,6),v=d.length>3?d.slice(0,3)+' '+d.slice(3):d;
+  if(e.target.value!==v)e.target.value=v;
+  R.codeIn=d;
+  if(R.err){R.err='';soft(false)}
+  if(d.length===6&&e.inputType!=='deleteContentBackward')netJoin();
+});
+document.addEventListener('submit',e=>{if(e.target.id==='joinf'){e.preventDefault();netJoin()}});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea')||!PLAY)return;
+  if(e.key==='ArrowRight'){const b=$('#ctl .pri');if(b&&!b.disabled)b.click()}
+  if(e.key==='ArrowLeft')act('back');
+});
+const txt=$('#txt');
+txt.addEventListener('input',()=>{const ty=txt.value.trim().length>0;if(ty!==typing){typing=ty;pub()}});
+txt.addEventListener('blur',()=>{if(typing){typing=false;pub()}});
+txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#draft').requestSubmit()}});
+$('#draft').addEventListener('submit',e=>{
+  e.preventDefault();const t=txt.value.trim().slice(0,300),k=ckey();
+  if(t)A={k,t,p:A.k===k?A.p:null};
+  if(conn()){if(!t)return;txt.value='';typing=false;render(false)}
+  else{render(false);copyText(cardText(true),$('#send'),'Скопировать для чата')}
+});
+[0,1].forEach(i=>$('#n'+(i+1)).addEventListener('input',e=>{S.names[i]=e.target.value.slice(0,16);commit(false)}));
+const st=$('#stage'),sv=$('#str'),mq=matchMedia('(max-width:820px)');
+function can(mx,cy,w,h,col,flip){
+  const tr=flip?`translate(${mx} ${cy}) scale(-1 1)`:`translate(${mx} ${cy})`;
+  return `<g transform="${tr}"><ellipse cx="${-w/2}" cy="${h/2+10}" rx="${w*.55}" ry="${h*.09}" fill="rgba(0,0,0,.18)"/><rect x="${-w}" y="${-h/2}" width="${w}" height="${h}" fill="url(#tin)"/><ellipse cx="${-w}" cy="0" rx="${h*.16}" ry="${h/2}" fill="#9fa8b2"/><rect x="${-w*.8}" y="${-h/2}" width="${w*.5}" height="${h}" fill="${col}"/><rect x="${-w*.8}" y="${-h/2}" width="${w*.5}" height="${h*.22}" fill="rgba(255,255,255,.4)"/><rect x="${-w*.8}" y="${h*.28}" width="${w*.5}" height="${h*.22}" fill="rgba(0,0,0,.12)"/><path d="M${-w*.9} ${-h/2}v${h}M${-w*.18} ${-h/2}v${h}" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="${h*.16}" ry="${h/2}" fill="#4a535d" stroke="#eef2f6" stroke-width="3"/><circle cx="0" cy="0" r="3" fill="var(--str)"/></g>`;
+}
+function draw(){
+  if(!S)return;const W=st.clientWidth;if(!W)return;
+  const nar=mq.matches,sc=nar?.6:1,cw=88*sc,ch=62*sc,y0=nar?34:56;
+  const c1=$('#c1'),c2=$('#c2'),mid=$('#mid'),card=$('#card');
+  const top=mid.offsetTop+card.offsetTop;
+  const Lx=c1.offsetLeft+c1.offsetWidth/2+cw/2,Rx=c2.offsetLeft+c2.offsetWidth/2-cw/2;
+  const S0=nar?y0+26:top+2,cy=2*S0-y0;
+  const d=`M${Lx} ${y0}Q${W/2} ${cy} ${Rx} ${y0}`+(nar?`M${W/2} ${S0}V${top+2}`:'');
+  sv.innerHTML=`<defs><linearGradient id="tin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".35" stop-color="#c6cdd5"/><stop offset=".8" stop-color="#8d969f"/><stop offset="1" stop-color="#b6bec6"/></linearGradient></defs><path class="sh" d="${d}" transform="translate(0 5)"/><path class="s" d="${d}"/>`+can(Lx,y0,cw,ch,'var(--p1)',false)+can(Rx,y0,cw,ch,'var(--p2)',true);
+}
+const ro=new ResizeObserver(draw);ro.observe(st);
+mq.addEventListener('change',draw);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+function norm(src){
+  const s=JSON.parse(JSON.stringify(DEF));if(!src||typeof src!=='object')return s;
+  if(M.some(m=>m.id===src.mode))s.mode=src.mode;
+  const sd=parseInt(src.seed,10);if(sd>0&&sd<2147483647)s.seed=sd;
+  if(Array.isArray(src.names)&&src.names.length===2)s.names=src.names.map(x=>String(x??'').slice(0,16));
+  const two=(a,d)=>Array.isArray(a)&&a.length===2?a.map(x=>Math.max(0,Math.min(9999,parseInt(x,10)||0))):d;
+  s.score=two(src.score,s.score);s.match=two(src.match,s.match);
+  if(src.turn===0||src.turn===1)s.turn=src.turn;
+  [['pos','df'],['npos','dn']].forEach(([f,dk])=>{const o=src[f];if(o&&typeof o==='object')M.forEach(m=>{const q=parseInt(o[m.id],10);s[f][m.id]=q>=0?Math.min(q,m[dk].length):0})});
+  s.tod=src.tod==='t'||src.tod==='d'?src.tod:null;
+  const f=src.fx;s.fx=f&&typeof f==='object'&&FXE.includes(f.e)&&(f.p===0||f.p===1)?{e:f.e,p:f.p,i:Math.max(0,parseInt(f.i,10)||0)%5}:null;
+  s.v=Math.max(0,parseInt(src.v,10)||0);
+  return s;
+}
+const sanA=a=>a&&typeof a==='object'?{k:String(a.k||'').slice(0,60),t:String(a.t||'').slice(0,300),p:a.p===0||a.p===1||a.p==='y'||a.p==='n'?a.p:null}:null;
+const key=o=>JSON.stringify(Object.assign({},o,{v:0,names:0}));
+function setSync(){
+  const el=$('#sync');let c='',t;
+  if(R.manual)t='Вы играете через мессенджер: пишите ответ и жмите «Скопировать для чата».';
+  else if(R.kicked)t='Эта игра открыта в другой вкладке или на другом устройстве.';
+  else if(R.down){c='wait';t='Нет связи с сервером. Переподключаемся…'}
+  else if(!R.code)t=R.busy?'Подключаемся…':'Создайте игру или подключитесь по коду партнёра.';
+  else if(!R.ready){c='wait';t=`Подключаемся к игре ${fmtCode(R.code)}…`}
+  else if(R.paired){c='live';t=`Вы вдвоём: ${raw(ME)} и ${mateRaw()}. Код игры ${fmtCode(R.code)}.`}
+  else{c='wait';t=R.mate?`${mateRaw()} сейчас не в игре. Код игры ${fmtCode(R.code)}.`:`Ждём партнёра. Код игры ${fmtCode(R.code)}.`}
+  el.className='sync '+c;$('#synct').textContent=t;
+  $('#relive').hidden=!R.manual;
+  $('#leavebtn').hidden=!(live()&&R.code&&R.ready);
+}
+function pub(){
+  if(!conn())return;
+  const sj=JSON.stringify(S);if(sj!==lastSt){lastSt=sj;wsSend({t:'st',st:S})}
+  const o={ans:A.k===ckey()&&(A.t||A.p!==null)?A:null,ty:typing},mj=JSON.stringify(o);
+  if(mj!==lastMe){lastMe=mj;wsSend({t:'me',ans:o.ans,ty:o.ty})}
+}
+function soft(anim){const sg=JSON.stringify([PLAY,ME,R.manual,R.paired,R.ready,R.code,R.busy,R.err,R.down,R.kicked,R.mate,S]);if(anim||sg!==R.sig){R.sig=sg;render(anim)}}
+function start(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('pary-v1'))}catch(e){}
+  S=norm(saved);
+  const uc=(location.pathname.match(/^\/(\d{6})\/?$/)||location.search.match(/[?&]code=(\d{6})/)||location.hash.match(/^#(\d{6})$/)||[])[1];
+  if(uc){
+    PLAY='apart';R.manual=false;try{localStorage.setItem('pary-play','apart')}catch(e){}
+    if(uc!==R.code){R.code='';R.token='';ME=null;saveNet();R.codeIn=uc;R.busy='join'}
+  }
+  if(PLAY==='apart'&&!R.code)ME=null;
+  orders();renderLog();render(false);
+  if(PLAY==='apart')connect();
+  setInterval(()=>{
+    if(!R.ws)return;
+    if(R.ws.readyState===1){if(Date.now()-R.last>50000){drop();return}wsSend({t:'hb'})}
+  },15000);
+  const wake=()=>{
+    if(!wantNet())return;
+    if(!R.ws){R.tries=0;connect();return}
+    if(R.ws.readyState===1){if(Date.now()-R.last>30000)drop();else wsSend({t:'hb'})}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+  window.addEventListener('online',wake);
+  window.addEventListener('pageshow',e=>{if(e.persisted)wake()});
+}
+start();
+}
+</script>
+</body>
+</html>
