@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+const { buildOffline } = require('./offline');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -106,12 +107,26 @@ load();
 setInterval(() => { sweep(); saveNow(); }, 20000).unref();
 
 // ---------- раздача страницы ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
-  let p = decodeURIComponent(url.pathname);
+  // один файл для игры без интернета, собирается из текущей страницы
+  if (url.pathname === '/igry-dlya-par.html') {
+    let body;
+    try { body = buildOffline(); } catch (e) { console.error(e.message); res.writeHead(500); res.end(); return; }
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'content-disposition': "attachment; filename=\"igry-dlya-par.html\"; filename*=UTF-8''%D0%98%D0%B3%D1%80%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%B0%D1%80.html",
+      'cache-control': 'no-cache',
+      'x-content-type-options': 'nosniff'
+    });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
+  }
+  let p;
+  try { p = decodeURIComponent(url.pathname); } catch (e) { res.writeHead(400); res.end(); return; }
   if (p === '/' || /^\/\d{6}$/.test(p)) p = '/index.html';
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); res.end(); return; }
@@ -119,7 +134,7 @@ const server = http.createServer((req, res) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Не найдено'); return; }
     res.writeHead(200, {
       'content-type': TYPES[path.extname(file)] || 'application/octet-stream',
-      'cache-control': file.endsWith('.html') ? 'no-cache' : 'public, max-age=86400',
+      'cache-control': /\.(html|js|webmanifest)$/.test(file) ? 'no-cache' : 'public, max-age=86400',
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
       'x-frame-options': 'DENY'

@@ -7,9 +7,18 @@
 <meta name="description" content="Игры для пар: вопросы, «Что выберешь?», «Я никогда не…», правда или действие. Вместе на одном телефоне или на расстоянии по коду.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2212%22 cy=%2216%22 r=%229%22 fill=%22%23ffc93c%22/%3E%3Ccircle cx=%2220%22 cy=%2216%22 r=%229%22 fill=%22%237cc7ff%22 fill-opacity=%22.85%22/%3E%3C/svg%3E">
 <title>Игры для пар</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Игры для пар">
+<style>
+/* шрифты лежат на сайте, чтобы игра работала и без интернета (лицензия: /fonts/OFL.txt) */
+@font-face{font-family:Unbounded;font-style:normal;font-weight:200 900;font-display:swap;src:url(/fonts/unbounded-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;font-style:normal;font-weight:200 900;font-display:swap;src:url(/fonts/unbounded-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(/fonts/nunito-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(/fonts/nunito-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <style>
 /* VOICE occasion: tender and playful, two people playing side by side or in different cities
    IDEA a tin-can string telephone: two cans, one string, a card pegged in the middle
@@ -26,6 +35,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",syst
 button,input,textarea{font-family:inherit}
 [hidden]{display:none!important}
 body:not([data-play=apart]) [data-only=apart],body:not([data-play=together]) [data-only=together]{display:none!important}
+html[data-offline="1"] [data-net],html[data-offline="1"] #playsw{display:none!important}
+html[data-offline="1"] .x18{margin-left:0}
+.offl{margin-top:36px}
+.offl a{color:var(--acc);font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .top{background:var(--band);color:var(--bink)}
 .head{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:end}
@@ -213,7 +226,7 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
     <div>
       <h1>Игры для пар</h1>
       <p class="sub" id="sub">Выберите, как играете сегодня: вместе с одним телефоном или на расстоянии, каждый со своего.</p>
-      <div class="playsw" id="playsw" role="group" aria-label="Как играете" hidden><button type="button" data-setplay="together">Вместе</button><button type="button" data-setplay="apart">На расстоянии</button></div><button type="button" class="x18" id="x18" data-only="together" aria-pressed="false" title="Пикантные карточки для взрослых">18+</button>
+      <div class="playsw" id="playsw" role="group" aria-label="Как играете" hidden><button type="button" data-setplay="together">Вместе</button><button type="button" data-setplay="apart" data-net>На расстоянии</button></div><button type="button" class="x18" id="x18" data-only="together" aria-pressed="false" title="Пикантные карточки для взрослых">18+</button>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Выбор игры" hidden></nav>
   </header>
@@ -221,7 +234,7 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
     <h2>Как играете сегодня?</h2>
     <div class="choices">
       <button type="button" class="choice" data-setplay="together" style="--pc:var(--p1)"><svg viewBox="0 0 96 76" aria-hidden="true"><circle cx="17" cy="27" r="13" fill="var(--p1)"/><path d="M1 74c0-13 7-21 16-21s16 8 16 21z" fill="var(--p1)"/><circle cx="79" cy="27" r="13" fill="var(--p2)"/><path d="M63 74c0-13 7-21 16-21s16 8 16 21z" fill="var(--p2)"/><rect x="35" y="18" width="26" height="46" rx="6" fill="#2b0b16"/><rect x="38.5" y="24" width="19" height="32" rx="2.5" fill="#fff"/><rect x="38.5" y="24" width="19" height="7" rx="2.5" fill="#e5383b"/><path d="M42 38h12M42 43h12M42 48h8" stroke="#c9a0ab" stroke-width="2" stroke-linecap="round"/></svg><b>Мы вместе</b><span>Один телефон на двоих. Отвечаете вслух, а тайные ответы выбираете по очереди, передавая телефон.</span></button>
-      <button type="button" class="choice" data-setplay="apart" style="--pc:var(--p2)"><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M26 34Q48 66 70 34" fill="none" stroke="#c48a4a" stroke-width="2.5" stroke-linecap="round"/><rect x="2" y="20" width="24" height="28" rx="2" fill="#b6bec6"/><rect x="7" y="20" width="12" height="28" fill="var(--p1)"/><ellipse cx="26" cy="34" rx="4.5" ry="14" fill="#4a535d" stroke="#eef2f6" stroke-width="2"/><rect x="70" y="20" width="24" height="28" rx="2" fill="#b6bec6"/><rect x="77" y="20" width="12" height="28" fill="var(--p2)"/><ellipse cx="70" cy="34" rx="4.5" ry="14" fill="#4a535d" stroke="#eef2f6" stroke-width="2"/></svg><b>Мы на расстоянии</b><span>У каждого свой телефон. Один создаёт игру и получает код из 6 цифр, второй подключается по этому коду.</span></button>
+      <button type="button" class="choice" data-setplay="apart" data-net style="--pc:var(--p2)"><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M26 34Q48 66 70 34" fill="none" stroke="#c48a4a" stroke-width="2.5" stroke-linecap="round"/><rect x="2" y="20" width="24" height="28" rx="2" fill="#b6bec6"/><rect x="7" y="20" width="12" height="28" fill="var(--p1)"/><ellipse cx="26" cy="34" rx="4.5" ry="14" fill="#4a535d" stroke="#eef2f6" stroke-width="2"/><rect x="70" y="20" width="24" height="28" rx="2" fill="#b6bec6"/><rect x="77" y="20" width="12" height="28" fill="var(--p2)"/><ellipse cx="70" cy="34" rx="4.5" ry="14" fill="#4a535d" stroke="#eef2f6" stroke-width="2"/></svg><b>Мы на расстоянии</b><span>У каждого свой телефон. Один создаёт игру и получает код из 6 цифр, второй подключается по этому коду.</span></button>
     </div>
     <p class="rule">Режим можно сменить в любой момент вверху страницы. Очки у каждого свои и сохраняются при смене.</p>
   </section>
@@ -261,6 +274,7 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
 </section>
 <section class="band" id="lowband" hidden>
   <div class="low">
+    <div>
     <div data-only="together">
       <h2>Как играть вместе</h2>
       <ol class="steps">
@@ -280,6 +294,16 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
         <li>Каждый отвечает за себя. В «Что выберешь?», «Я никогда не…» и «Угадай меня» ответ партнёра откроется, когда ответите оба. Очко засчитывает партнёр.</li>
         <li>Если кто-то закрыл сайт или пропала связь, игра ждёт на той же карточке: просто откройте сайт снова.</li>
       <p class="small">Сервер хранит только текущую партию: имена, счёт, карточку и ответы на неё. Через три дня без игры она удаляется. История ответов остаётся на каждом устройстве в разделе «Ваши ответы».</p>
+    </div>
+    <div class="offl" data-net>
+      <h2>Без интернета</h2>
+      <ol class="steps">
+        <li><b>iPhone:</b> откройте этот сайт в Safari, нажмите «Поделиться» → «На экран „Домой“». Значок «Игры для пар» открывает игру и без сети.</li>
+        <li><b>Android:</b> откройте сайт в Chrome, меню ⋮ → «Добавить на главный экран» или «Установить приложение».</li>
+        <li><b>Компьютер:</b> <a href="/igry-dlya-par.html" download="Игры для пар.html">скачайте файл игры</a> и открывайте его двойным щелчком.</li>
+      </ol>
+      <p class="small">Без интернета работает режим «Вместе»: для игры на расстоянии нужна сеть. Значок на телефоне сам обновляется, когда появляется интернет. Имена, счёт и настройки в значке хранятся отдельно от браузера.</p>
+    </div>
     </div>
     <div>
       <h2>Когда захочется чего-то другого</h2>
@@ -393,7 +417,9 @@ const hist=[],ord={};
 let ME=null;try{const x=localStorage.getItem('pary-me');ME=x==='0'?0:x==='1'?1:null}catch(e){}
 let X=false,XA=false;try{X=localStorage.getItem('pary-18')==='1'}catch(e){}
 let BOY=null,GB=null;try{const g=localStorage.getItem('pary-18g');BOY=g==='0'?0:g==='1'?1:null}catch(e){}
+const OFFLINE=document.documentElement.dataset.offline==='1';   // файл для игры без интернета: только «Вместе»
 let PLAY=null;try{const x=localStorage.getItem('pary-play');PLAY=x==='together'||x==='apart'?x:null}catch(e){}
+if(OFFLINE)PLAY='together';
 try{const n=JSON.parse(localStorage.getItem(NETK)||'null');if(n&&/^\d{6}$/.test(n.code)&&typeof n.token==='string'){R.code=n.code;R.token=n.token;if(n.pl===0||n.pl===1)ME=n.pl}}catch(e){}
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem('pary-log'))||[]}catch(e){}if(!Array.isArray(LOG))LOG=[];
 const shuf=(n,seed)=>{let s=seed%2147483647||1;const a=[...Array(n).keys()];for(let k=n-1;k>0;k--){s=s*16807%2147483647;const j=s%(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
@@ -779,7 +805,7 @@ function leave(){
   render(true);
 }
 function setPlay(v){
-  if((v!=='together'&&v!=='apart')||v===PLAY)return;
+  if((v!=='together'&&v!=='apart')||v===PLAY||(OFFLINE&&v==='apart'))return;
   PLAY=v;try{localStorage.setItem('pary-play',v)}catch(e){}
   if(v==='apart'){if(!R.code)ME=null;R.kicked=false;connect()}else disconnect();
   renderLog();render(true);
@@ -919,7 +945,7 @@ function start(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem('pary-v1'))}catch(e){}
   S=norm(saved);
   const uc=(location.pathname.match(/^\/(\d{6})\/?$/)||location.search.match(/[?&]code=(\d{6})/)||location.hash.match(/^#(\d{6})$/)||[])[1];
-  if(uc){
+  if(uc&&!OFFLINE){
     PLAY='apart';R.manual=false;try{localStorage.setItem('pary-play','apart')}catch(e){}
     if(uc!==R.code){R.code='';R.token='';ME=null;saveNet();R.codeIn=uc;R.busy='join'}
   }
@@ -940,6 +966,7 @@ function start(){
   window.addEventListener('pageshow',e=>{if(e.persisted)wake()});
 }
 start();
+if(!OFFLINE&&'serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 </script>
 </body>
