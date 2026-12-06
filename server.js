@@ -118,7 +118,7 @@ const server = http.createServer((req, res) => {
     try { body = buildOffline(); } catch (e) { console.error(e.message); res.writeHead(500); res.end(); return; }
     res.writeHead(200, {
       'content-type': 'text/html; charset=utf-8',
-      'content-disposition': "attachment; filename=\"igry-dlya-par.html\"; filename*=UTF-8''%D0%98%D0%B3%D1%80%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%B0%D1%80.html",
+      'content-disposition': 'attachment; filename="igry-dlya-par.html"',
       'cache-control': 'no-cache',
       'x-content-type-options': 'nosniff'
     });
