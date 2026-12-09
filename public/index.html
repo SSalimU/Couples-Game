@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e2334f">
 <meta name="description" content="Игры для пар: вопросы, «Что выберешь?», «Я никогда не…», правда или действие. Вместе на одном телефоне или на расстоянии по коду.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2212%22 cy=%2216%22 r=%229%22 fill=%22%23ffc93c%22/%3E%3Ccircle cx=%2220%22 cy=%2216%22 r=%229%22 fill=%22%237cc7ff%22 fill-opacity=%22.85%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3CclipPath id='f'%3E%3Crect width='100' height='100' rx='22'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23f)'%3E%3Crect width='100' height='100' fill='%23e2334f'/%3E%3Cpath d='M-2 20Q50 36 102 20' fill='none' stroke='%23fff1d6' stroke-width='2.6' stroke-linecap='round'/%3E%3Cg transform='rotate(-5 50 62)'%3E%3Crect x='25' y='34' width='50' height='56' rx='8' fill='%23fff'/%3E%3Cpath d='M50,55.7 C45.8,47.3 34.25,49.4 36.35,59.9 C38.45,68.3 50,74.6 50,76.7 C50,74.6 61.55,68.3 63.65,59.9 C65.75,49.4 54.2,47.3 50,55.7Z' fill='%23e2334f'/%3E%3Ccircle cx='34' cy='43' r='4' fill='%23ffc93c'/%3E%3Ccircle cx='66' cy='81' r='4' fill='%237cc7ff'/%3E%3C/g%3E%3Crect x='45.5' y='17' width='9' height='24' rx='2.5' fill='%23c48a4a'/%3E%3Crect x='45.5' y='25' width='9' height='3.5' fill='%239aa3ad'/%3E%3C/g%3E%3C/svg%3E">
 <title>Игры для пар</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -43,6 +43,8 @@ html[data-offline="1"] .x18{margin-left:0}
 .top{background:var(--band);color:var(--bink)}
 .head{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:end}
 h1{font:700 clamp(28px,4.4vw,46px)/1.05 Unbounded,"Arial Black",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.brand{display:flex;align-items:center;gap:.3em}
+.brand .logo{flex:none;width:1.3em;height:1.3em}
 .sub{margin:12px 0 0;max-width:52ch;opacity:.94}
 .playsw{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:16px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--bink) 16%,transparent)}
 .playsw button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--bink);font:800 15px Nunito,sans-serif;cursor:pointer}
@@ -224,7 +226,7 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.1 Unbounded,sans-serif;letter-spacing:-.02e
 <div class="top">
   <header class="head">
     <div>
-      <h1>Игры для пар</h1>
+      <h1 class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="lg"><rect width="100" height="100" rx="22"/></clipPath><g clip-path="url(#lg)"><rect width="100" height="100" fill="#e2334f"/><path d="M-2 20Q50 36 102 20" fill="none" stroke="#fff1d6" stroke-width="2.6" stroke-linecap="round"/><g transform="rotate(-5 50 62)"><rect x="25" y="34" width="50" height="56" rx="8" fill="#fff"/><path d="M50,55.7 C45.8,47.3 34.25,49.4 36.35,59.9 C38.45,68.3 50,74.6 50,76.7 C50,74.6 61.55,68.3 63.65,59.9 C65.75,49.4 54.2,47.3 50,55.7Z" fill="#e2334f"/><circle cx="34" cy="43" r="4" fill="#ffc93c"/><circle cx="66" cy="81" r="4" fill="#7cc7ff"/></g><rect x="45.5" y="17" width="9" height="24" rx="2.5" fill="#c48a4a"/><rect x="45.5" y="25" width="9" height="3.5" fill="#9aa3ad"/></g></svg><span>Игры для пар</span></h1>
       <p class="sub" id="sub">Выберите, как играете сегодня: вместе с одним телефоном или на расстоянии, каждый со своего.</p>
       <div class="playsw" id="playsw" role="group" aria-label="Как играете" hidden><button type="button" data-setplay="together">Вместе</button><button type="button" data-setplay="apart" data-net>На расстоянии</button></div><button type="button" class="x18" id="x18" data-only="together" aria-pressed="false" title="Пикантные карточки для взрослых">18+</button>
     </div>

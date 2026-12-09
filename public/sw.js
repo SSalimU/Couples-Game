@@ -1,8 +1,8 @@
 // Игры для пар — офлайн-кэш. Страница берётся из сети, а без сети — из кэша;
 // шрифты и значки сразу из кэша. Режим «Вместе» так работает без интернета.
-const CACHE = 'pary-v1';
+const CACHE = 'pary-v2';
 const CORE = [
-  '/', '/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png',
+  '/', '/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
   '/fonts/unbounded-cyrillic.woff2', '/fonts/unbounded-latin.woff2',
   '/fonts/nunito-cyrillic.woff2', '/fonts/nunito-latin.woff2'
 ];
